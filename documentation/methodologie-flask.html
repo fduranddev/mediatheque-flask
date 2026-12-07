@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>methodologie-flask.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="méthodologie--concevoir-une-application-flask-avant-de-générer-du-code">Méthodologie : concevoir une application Flask avant de générer du code</h1>
+<blockquote>
+<p>Principe : <strong>on conçoit sur papier (ou en Markdown), on valide, puis seulement on code.</strong>
+Chaque section ci-dessous produit un livrable à remplir avant de passer à la suivante.</p>
+</blockquote>
+<hr>
+<h2 id="0-vue-densemble-du-processus">0. Vue d'ensemble du processus</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Livrable</th>
+<th>Question à laquelle on répond</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Cadrage</td>
+<td>Fiche projet + user stories</td>
+<td>Que doit faire l'application ?</td>
+</tr>
+<tr>
+<td>2. Données</td>
+<td>Schéma des tables + choix SQLite/PostgreSQL</td>
+<td>Quelles données, où les stocker ?</td>
+</tr>
+<tr>
+<td>3. Navigation</td>
+<td>Arborescence des menus</td>
+<td>Comment l'utilisateur circule-t-il ?</td>
+</tr>
+<tr>
+<td>4. Actions</td>
+<td>Matrice CRUD par menu (routes)</td>
+<td>Quelles actions sur chaque écran ?</td>
+</tr>
+<tr>
+<td>5. Interface</td>
+<td>Maquettes + choix Tailwind + fond d'écran</td>
+<td>À quoi ça ressemble ?</td>
+</tr>
+<tr>
+<td>6. Architecture</td>
+<td>Arborescence du projet</td>
+<td>Où range-t-on le code ?</td>
+</tr>
+<tr>
+<td>7. Réalisation</td>
+<td>Plan par tranches verticales</td>
+<td>Dans quel ordre on construit ?</td>
+</tr>
+<tr>
+<td>8. Qualité</td>
+<td>Tests + déploiement</td>
+<td>Comment on vérifie et on livre ?</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1-cadrage-du-besoin">1. Cadrage du besoin</h2>
+<h3 id="fiche-projet-à-remplir">Fiche projet (à remplir)</h3>
+<pre class="hljs"><code><div>Nom du projet      :
+Objectif en 1 phrase :
+Utilisateurs       : (moi seul / équipe / public)
+Authentification   : (oui / non)
+Volume de données  : (dizaines / milliers / millions de lignes)
+Hébergement prévu  : (local / VPS / cloud)
+</div></code></pre>
+<h3 id="user-stories">User stories</h3>
+<p>Format : <em>« En tant que [rôle], je veux [action] afin de [bénéfice]. »</em></p>
+<p>Exemple (gestion de bibliothèque) :</p>
+<ul>
+<li>En tant qu'utilisateur, je veux ajouter un livre afin de l'inventorier.</li>
+<li>En tant qu'utilisateur, je veux filtrer les livres par catégorie afin de les retrouver vite.</li>
+<li>En tant qu'utilisateur, je veux marquer un livre comme prêté afin de suivre mes prêts.</li>
+</ul>
+<hr>
+<h2 id="2-base-de-données--sqlite-ou-postgresql">2. Base de données : SQLite ou PostgreSQL</h2>
+<table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>SQLite</th>
+<th>PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installation</td>
+<td>Aucune (un fichier <code>.db</code>)</td>
+<td>Serveur à installer ou conteneur Docker</td>
+</tr>
+<tr>
+<td>Idéal pour</td>
+<td>Prototype, apprentissage, appli personnelle</td>
+<td>Production, plusieurs utilisateurs</td>
+</tr>
+<tr>
+<td>Écritures concurrentes</td>
+<td>Limitées</td>
+<td>Excellentes</td>
+</tr>
+<tr>
+<td>Types avancés (JSONB, tableaux, recherche plein texte)</td>
+<td>Limités</td>
+<td>Complets</td>
+</tr>
+<tr>
+<td><code>ALTER TABLE</code></td>
+<td>Limité (mode batch nécessaire)</td>
+<td>Complet</td>
+</tr>
+<tr>
+<td>Sauvegarde</td>
+<td>Copier le fichier</td>
+<td><code>pg_dump</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Règle de décision :</strong></p>
+<ul>
+<li>Appli perso / apprentissage / démo → <strong>SQLite</strong>.</li>
+<li>Plusieurs utilisateurs simultanés, déploiement serveur, évolutions de schéma fréquentes → <strong>PostgreSQL</strong>.</li>
+<li>Dans le doute : coder avec <strong>SQLAlchemy</strong> et ne changer que <code>DATABASE_URL</code>.</li>
+</ul>
+<pre class="hljs"><code><div><span class="hljs-comment"># SQLite</span>
+<span class="hljs-attr">DATABASE_URL</span>=sqlite:///app.db
+
+<span class="hljs-comment"># PostgreSQL</span>
+<span class="hljs-attr">DATABASE_URL</span>=postgresql+psycopg2://utilisateur:motdepasse@localhost:<span class="hljs-number">5432</span>/nom_base
+</div></code></pre>
+<h3 id="conception-du-modèle-de-données-à-remplir-avant-tout-code">Conception du modèle de données (à remplir avant tout code)</h3>
+<p>Pour chaque table : nom, colonnes, types, contraintes, relations.</p>
+<pre class="hljs"><code><div>Table : livre
+  id            INTEGER   PK
+  titre         VARCHAR(200)  NOT NULL
+  isbn          VARCHAR(20)   UNIQUE
+  annee         INTEGER
+  etagere       VARCHAR(50)
+  auteur_id     INTEGER   FK -&gt; auteur.id
+  categorie_id  INTEGER   FK -&gt; categorie.id
+  cree_le       DATETIME  DEFAULT now
+
+Table : auteur
+  id, nom, prenom
+
+Table : categorie
+  id, libelle
+</div></code></pre>
+<p>Relations : un auteur → plusieurs livres (1-N) ; une catégorie → plusieurs livres (1-N).
+Outil de schéma gratuit : <a href="https://dbdiagram.io">https://dbdiagram.io</a>.</p>
+<p>Points d'attention : clés étrangères, <code>ON DELETE</code> (que devient un livre si on supprime son auteur ?), index sur les colonnes filtrées, valeurs uniques.</p>
+<hr>
+<h2 id="3-les-menus-arborescence-de-navigation">3. Les menus (arborescence de navigation)</h2>
+<p>À dessiner <strong>avant</strong> de créer les templates.</p>
+<pre class="hljs"><code><div>Barre de navigation
+├── Accueil            /                  (tableau de bord : compteurs, derniers ajouts)
+├── Livres             /livres            (liste + recherche + filtres)
+├── Auteurs            /auteurs
+├── Catégories         /categories
+└── (si authentification)
+    ├── Connexion      /connexion
+    └── Déconnexion    /deconnexion
+</div></code></pre>
+<p>Règles :</p>
+<ul>
+<li>Un menu principal = une entité = un blueprint Flask.</li>
+<li>5 à 7 entrées maximum.</li>
+<li>Mettre en évidence le menu actif (<code>request.endpoint</code> dans Jinja).</li>
+</ul>
+<hr>
+<h2 id="4-les-actions--crud-par-menu">4. Les actions : CRUD par menu</h2>
+<h3 id="matrice-crud-modèle-à-dupliquer-pour-chaque-menu">Matrice CRUD (modèle à dupliquer pour chaque menu)</h3>
+<p><strong>Menu : Livres</strong></p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Méthode</th>
+<th>URL</th>
+<th>Template</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R</strong>ead (liste)</td>
+<td>GET</td>
+<td><code>/livres</code></td>
+<td><code>livres/liste.html</code></td>
+<td>Tableau paginé + recherche</td>
+</tr>
+<tr>
+<td><strong>R</strong>ead (détail)</td>
+<td>GET</td>
+<td><code>/livres/&lt;id&gt;</code></td>
+<td><code>livres/detail.html</code></td>
+<td>Fiche d'un livre</td>
+</tr>
+<tr>
+<td><strong>C</strong>reate (formulaire)</td>
+<td>GET</td>
+<td><code>/livres/nouveau</code></td>
+<td><code>livres/formulaire.html</code></td>
+<td>Formulaire vide</td>
+</tr>
+<tr>
+<td><strong>C</strong>reate (envoi)</td>
+<td>POST</td>
+<td><code>/livres/nouveau</code></td>
+<td>—</td>
+<td>Enregistre puis redirige vers la liste</td>
+</tr>
+<tr>
+<td><strong>U</strong>pdate (formulaire)</td>
+<td>GET</td>
+<td><code>/livres/&lt;id&gt;/modifier</code></td>
+<td><code>livres/formulaire.html</code></td>
+<td>Formulaire prérempli</td>
+</tr>
+<tr>
+<td><strong>U</strong>pdate (envoi)</td>
+<td>POST</td>
+<td><code>/livres/&lt;id&gt;/modifier</code></td>
+<td>—</td>
+<td>Met à jour puis redirige</td>
+</tr>
+<tr>
+<td><strong>D</strong>elete</td>
+<td>POST</td>
+<td><code>/livres/&lt;id&gt;/supprimer</code></td>
+<td>(modale de confirmation)</td>
+<td>Supprime puis redirige</td>
+</tr>
+</tbody>
+</table>
+<p>Répéter le même tableau pour <strong>Auteurs</strong> et <strong>Catégories</strong>.</p>
+<p>Règles à fixer dès la conception :</p>
+<ul>
+<li>Toute modification passe par <strong>POST</strong> (jamais un <code>GET</code> qui supprime).</li>
+<li>Après un POST réussi : <strong>redirection</strong> (pattern Post/Redirect/Get) + message <code>flash</code>.</li>
+<li>Validation côté serveur (Flask-WTF) : champs obligatoires, longueurs, unicité.</li>
+<li>Suppression : confirmation obligatoire.</li>
+</ul>
+<hr>
+<h2 id="5-interface--html-tailwind-css-et-fond-décran">5. Interface : HTML, Tailwind CSS et fond d'écran</h2>
+<h3 id="51-structure-des-templates-jinja2">5.1 Structure des templates (Jinja2)</h3>
+<pre class="hljs"><code><div>templates/
+├── base.html              # squelette commun (head, navbar, flash, footer)
+├── partials/
+│   ├── _navbar.html
+│   ├── _flash.html
+│   └── _pagination.html
+├── accueil.html
+└── livres/
+    ├── liste.html
+    ├── detail.html
+    └── formulaire.html    # partagé entre création et modification
+</div></code></pre>
+<h3 id="52-installer-tailwind-css">5.2 Installer Tailwind CSS</h3>
+<p><strong>Option A, prototype rapide (CDN, aucune installation) :</strong></p>
+<pre class="hljs"><code><div><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+</div></code></pre>
+<p><strong>Option B, production (CSS compilé, léger) : CLI autonome ou npm :</strong></p>
+<pre class="hljs"><code><div>npm install tailwindcss @tailwindcss/cli
+<span class="hljs-comment"># fichier source : static/src/input.css  →  contient : @import &quot;tailwindcss&quot;;</span>
+npx @tailwindcss/cli -i ./app/static/src/input.css -o ./app/static/css/styles.css --watch
+</div></code></pre>
+<p>Puis dans <code>base.html</code> : <code>&lt;link rel=&quot;stylesheet&quot; href=&quot;{{ url_for('static', filename='css/styles.css') }}&quot;&gt;</code></p>
+<h3 id="53-squelette-basehtml">5.3 Squelette <code>base.html</code></h3>
+<pre class="hljs"><code><div><span class="hljs-meta">&lt;!doctype <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;fr&quot;</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;utf-8&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>{% block title %}Mon application{% endblock %}<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">body</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;min-h-screen bg-cover bg-fixed bg-center text-slate-100&quot;</span>
+      <span class="hljs-attr">style</span>=<span class="hljs-string">&quot;background-image: url(&#x27;{{ url_for(&#x27;static&#x27;, filename=&#x27;img/fond.jpg&#x27;) }}&#x27;)&quot;</span>&gt;</span>
+
+  <span class="hljs-comment">&lt;!-- Voile sombre pour la lisibilité --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;min-h-screen bg-slate-900/70 backdrop-blur-sm&quot;</span>&gt;</span>
+
+    {% include &quot;partials/_navbar.html&quot; %}
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">main</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;mx-auto max-w-6xl px-4 py-8&quot;</span>&gt;</span>
+      {% include &quot;partials/_flash.html&quot; %}
+      {% block content %}{% endblock %}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">main</span>&gt;</span>
+
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</div></code></pre>
+<h3 id="54-composants-tailwind-utiles">5.4 Composants Tailwind utiles</h3>
+<pre class="hljs"><code><div><span class="hljs-comment">&lt;!-- Navbar --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">nav</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;bg-slate-900/80 backdrop-blur border-b border-white/10&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;mx-auto flex max-w-6xl items-center gap-6 px-4 py-3&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;text-lg font-bold&quot;</span>&gt;</span>📚 MaBibli<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/livres&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;hover:text-sky-400&quot;</span>&gt;</span>Livres<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/auteurs&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;hover:text-sky-400&quot;</span>&gt;</span>Auteurs<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/categories&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;hover:text-sky-400&quot;</span>&gt;</span>Catégories<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Carte --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;rounded-2xl bg-white/10 p-6 shadow-xl ring-1 ring-white/20 backdrop-blur&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Boutons --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;rounded-lg bg-sky-500 px-4 py-2 font-medium text-white hover:bg-sky-400&quot;</span>&gt;</span>Ajouter<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;rounded-lg bg-rose-600 px-3 py-1.5 text-sm text-white hover:bg-rose-500&quot;</span>&gt;</span>Supprimer<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Champ de formulaire --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2
+              placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400&quot;</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Tableau --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">table</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;w-full overflow-hidden rounded-xl bg-white/10 text-left&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">thead</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;bg-slate-900/60 text-xs uppercase&quot;</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">tr</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">th</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;px-4 py-3&quot;</span>&gt;</span>Titre<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">tr</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">thead</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">tbody</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;divide-y divide-white/10&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">tbody</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>
+</div></code></pre>
+<h3 id="55-un-fond-décran-sympa">5.5 Un fond d'écran sympa</h3>
+<p><strong>Piste 1, photo libre de droits</strong> (à placer dans <code>static/img/fond.jpg</code>, largeur 1920 px, poids &lt; 400 Ko) :</p>
+<ul>
+<li><a href="https://unsplash.com">https://unsplash.com</a> : mots-clés <code>library</code>, <code>bookshelf</code>, <code>workspace</code>, <code>mountain fog</code></li>
+<li><a href="https://www.pexels.com">https://www.pexels.com</a></li>
+<li><a href="https://pixabay.com">https://pixabay.com</a></li>
+</ul>
+<p><strong>Piste 2, dégradé CSS pur (aucune image, ultra léger) :</strong></p>
+<pre class="hljs"><code><div><span class="hljs-tag">&lt;<span class="hljs-name">body</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-slate-100&quot;</span>&gt;</span>
+</div></code></pre>
+<p><strong>Piste 3, dégradé « aurore » animé :</strong></p>
+<pre class="hljs"><code><div><span class="hljs-selector-tag">body</span> {
+  <span class="hljs-attribute">background</span>: <span class="hljs-built_in">linear-gradient</span>(-<span class="hljs-number">45deg</span>, <span class="hljs-number">#1e1b4b</span>, <span class="hljs-number">#4c1d95</span>, <span class="hljs-number">#0c4a6e</span>, <span class="hljs-number">#064e3b</span>);
+  <span class="hljs-attribute">background-size</span>: <span class="hljs-number">400%</span> <span class="hljs-number">400%</span>;
+  <span class="hljs-attribute">animation</span>: aurore <span class="hljs-number">18s</span> ease infinite;
+}
+<span class="hljs-keyword">@keyframes</span> aurore {
+  <span class="hljs-number">0%</span>   { <span class="hljs-attribute">background-position</span>: <span class="hljs-number">0%</span> <span class="hljs-number">50%</span>; }
+  <span class="hljs-number">50%</span>  { <span class="hljs-attribute">background-position</span>: <span class="hljs-number">100%</span> <span class="hljs-number">50%</span>; }
+  <span class="hljs-number">100%</span> { <span class="hljs-attribute">background-position</span>: <span class="hljs-number">0%</span> <span class="hljs-number">50%</span>; }
+}
+</div></code></pre>
+<p><strong>Piste 4, motifs SVG :</strong> <a href="https://heropatterns.com">https://heropatterns.com</a>, <a href="https://www.svgbackgrounds.com">https://www.svgbackgrounds.com</a>.</p>
+<p>Conseils : toujours un <strong>voile sombre</strong> (<code>bg-slate-900/70</code>) derrière le contenu pour garder un bon contraste ; vérifier la lisibilité sur mobile.</p>
+<hr>
+<h2 id="6-architecture-du-projet">6. Architecture du projet</h2>
+<p>Pattern <strong>Application Factory</strong> + <strong>Blueprints</strong> (un blueprint par menu).</p>
+<pre class="hljs"><code><div>monapp/
+├── app/
+│   ├── __init__.py          # create_app()
+│   ├── extensions.py        # db, migrate, csrf, login_manager
+│   ├── models.py            # Livre, Auteur, Categorie
+│   ├── forms.py             # formulaires Flask-WTF
+│   ├── main/                # blueprint accueil
+│   ├── livres/              # blueprint : routes.py (CRUD)
+│   ├── auteurs/
+│   ├── categories/
+│   ├── templates/
+│   └── static/
+│       ├── css/
+│       ├── img/             # fond.jpg, logo
+│       └── src/input.css    # source Tailwind
+├── migrations/              # Flask-Migrate (Alembic)
+├── tests/
+├── config.py
+├── .env                     # secrets (jamais commité)
+├── .gitignore
+├── requirements.txt
+└── wsgi.py
+</div></code></pre>
+<p>Mise en place :</p>
+<pre class="hljs"><code><div>python -m venv .venv
+<span class="hljs-built_in">source</span> .venv/bin/activate            <span class="hljs-comment"># Windows : .venv\Scripts\activate</span>
+pip install flask flask-sqlalchemy flask-migrate flask-wtf python-dotenv
+pip install psycopg2-binary          <span class="hljs-comment"># uniquement si PostgreSQL</span>
+pip freeze &gt; requirements.txt
+</div></code></pre>
+<hr>
+<h2 id="7-plan-de-réalisation-tranches-verticales">7. Plan de réalisation (tranches verticales)</h2>
+<p>Construire <strong>une fonctionnalité complète à la fois</strong>, pas toutes les couches séparément.</p>
+<ul>
+<li><input type="checkbox" id="checkbox0"><label for="checkbox0"><strong>Étape 0</strong> : environnement, <code>git init</code>, <code>.gitignore</code>, <code>config.py</code>, factory qui démarre</label></li>
+<li><input type="checkbox" id="checkbox1"><label for="checkbox1"><strong>Étape 1</strong> : <code>base.html</code> + navbar + fond d'écran + page d'accueil</label></li>
+<li><input type="checkbox" id="checkbox2"><label for="checkbox2"><strong>Étape 2</strong> : modèle <code>Categorie</code> + migration + CRUD complet (le plus simple, sert de modèle)</label></li>
+<li><input type="checkbox" id="checkbox3"><label for="checkbox3"><strong>Étape 3</strong> : modèle <code>Auteur</code> + CRUD complet</label></li>
+<li><input type="checkbox" id="checkbox4"><label for="checkbox4"><strong>Étape 4</strong> : modèle <code>Livre</code> (clés étrangères) + CRUD complet</label></li>
+<li><input type="checkbox" id="checkbox5"><label for="checkbox5"><strong>Étape 5</strong> : recherche, filtres, pagination</label></li>
+<li><input type="checkbox" id="checkbox6"><label for="checkbox6"><strong>Étape 6</strong> : messages flash, pages d'erreur 404/500, confirmations de suppression</label></li>
+<li><input type="checkbox" id="checkbox7"><label for="checkbox7"><strong>Étape 7</strong> : authentification (si prévue)</label></li>
+<li><input type="checkbox" id="checkbox8"><label for="checkbox8"><strong>Étape 8</strong> : tests <code>pytest</code></label></li>
+<li><input type="checkbox" id="checkbox9"><label for="checkbox9"><strong>Étape 9</strong> : déploiement</label></li>
+</ul>
+<p>Pour chaque étape : modèle → migration → route → template → formulaire → test → <strong>commit</strong>.</p>
+<p>Commandes de migration :</p>
+<pre class="hljs"><code><div>flask --app wsgi db init                    <span class="hljs-comment"># une seule fois</span>
+flask --app wsgi db migrate -m <span class="hljs-string">&quot;ajout livre&quot;</span>
+flask --app wsgi db upgrade
+</div></code></pre>
+<hr>
+<h2 id="8-tests-et-déploiement-résumé">8. Tests et déploiement (résumé)</h2>
+<ul>
+<li><strong>Tests</strong> : <code>pytest</code> + base SQLite en mémoire (<code>sqlite:///:memory:</code>) ; tester chaque route CRUD (200, redirection, erreurs de validation).</li>
+<li><strong>Production</strong> : Gunicorn derrière Nginx/Caddy en HTTPS, <code>SECRET_KEY</code> forte en variable d'environnement, <code>flask db upgrade</code> à chaque déploiement, sauvegardes de la base.</li>
+<li><strong>Docker (optionnel)</strong> : <code>docker-compose</code> avec un service <code>web</code> et un service <code>postgres</code>.</li>
+</ul>
+<hr>
+<h2 id="9-documentations-utiles">9. Documentations utiles</h2>
+<h3 id="flask-et-écosystème">Flask et écosystème</h3>
+<table>
+<thead>
+<tr>
+<th>Sujet</th>
+<th>Lien</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flask (officiel)</td>
+<td><a href="https://flask.palletsprojects.com">https://flask.palletsprojects.com</a></td>
+</tr>
+<tr>
+<td>Tutoriel officiel Flask</td>
+<td><a href="https://flask.palletsprojects.com/tutorial/">https://flask.palletsprojects.com/tutorial/</a></td>
+</tr>
+<tr>
+<td>Jinja2 (templates)</td>
+<td><a href="https://jinja.palletsprojects.com">https://jinja.palletsprojects.com</a></td>
+</tr>
+<tr>
+<td>Flask-SQLAlchemy</td>
+<td><a href="https://flask-sqlalchemy.readthedocs.io">https://flask-sqlalchemy.readthedocs.io</a></td>
+</tr>
+<tr>
+<td>SQLAlchemy 2.x</td>
+<td><a href="https://docs.sqlalchemy.org">https://docs.sqlalchemy.org</a></td>
+</tr>
+<tr>
+<td>Flask-Migrate</td>
+<td><a href="https://flask-migrate.readthedocs.io">https://flask-migrate.readthedocs.io</a></td>
+</tr>
+<tr>
+<td>Alembic</td>
+<td><a href="https://alembic.sqlalchemy.org">https://alembic.sqlalchemy.org</a></td>
+</tr>
+<tr>
+<td>Flask-WTF (formulaires, CSRF)</td>
+<td><a href="https://flask-wtf.readthedocs.io">https://flask-wtf.readthedocs.io</a></td>
+</tr>
+<tr>
+<td>Flask-Login</td>
+<td><a href="https://flask-login.readthedocs.io">https://flask-login.readthedocs.io</a></td>
+</tr>
+<tr>
+<td>Werkzeug (hachage de mots de passe)</td>
+<td><a href="https://werkzeug.palletsprojects.com">https://werkzeug.palletsprojects.com</a></td>
+</tr>
+<tr>
+<td>Gunicorn</td>
+<td><a href="https://docs.gunicorn.org">https://docs.gunicorn.org</a></td>
+</tr>
+<tr>
+<td>pytest</td>
+<td><a href="https://docs.pytest.org">https://docs.pytest.org</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="bases-de-données">Bases de données</h3>
+<table>
+<thead>
+<tr>
+<th>Sujet</th>
+<th>Lien</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQLite</td>
+<td><a href="https://www.sqlite.org/docs.html">https://www.sqlite.org/docs.html</a></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><a href="https://www.postgresql.org/docs/">https://www.postgresql.org/docs/</a></td>
+</tr>
+<tr>
+<td>Schéma de BDD en ligne</td>
+<td><a href="https://dbdiagram.io">https://dbdiagram.io</a></td>
+</tr>
+<tr>
+<td>Client graphique PostgreSQL</td>
+<td>pgAdmin <a href="https://www.pgadmin.org">https://www.pgadmin.org</a></td>
+</tr>
+<tr>
+<td>Client graphique SQLite</td>
+<td>DB Browser for SQLite <a href="https://sqlitebrowser.org">https://sqlitebrowser.org</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="interface">Interface</h3>
+<table>
+<thead>
+<tr>
+<th>Sujet</th>
+<th>Lien</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tailwind CSS</td>
+<td><a href="https://tailwindcss.com/docs">https://tailwindcss.com/docs</a></td>
+</tr>
+<tr>
+<td>Installation Tailwind (CLI)</td>
+<td><a href="https://tailwindcss.com/docs/installation">https://tailwindcss.com/docs/installation</a></td>
+</tr>
+<tr>
+<td>Composants Tailwind gratuits</td>
+<td><a href="https://flowbite.com">https://flowbite.com</a>, <a href="https://daisyui.com">https://daisyui.com</a>, <a href="https://tailwindui.com">https://tailwindui.com</a></td>
+</tr>
+<tr>
+<td>Icônes</td>
+<td><a href="https://heroicons.com">https://heroicons.com</a>, <a href="https://lucide.dev">https://lucide.dev</a></td>
+</tr>
+<tr>
+<td>Polices</td>
+<td><a href="https://fonts.google.com">https://fonts.google.com</a></td>
+</tr>
+<tr>
+<td>Palettes de couleurs</td>
+<td><a href="https://coolors.co">https://coolors.co</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="apprendre">Apprendre</h3>
+<table>
+<thead>
+<tr>
+<th>Sujet</th>
+<th>Lien</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flask Mega-Tutorial (Miguel Grinberg)</td>
+<td><a href="https://blog.miguelgrinberg.com">https://blog.miguelgrinberg.com</a></td>
+</tr>
+<tr>
+<td>Real Python, Flask</td>
+<td><a href="https://realpython.com/tutorials/flask/">https://realpython.com/tutorials/flask/</a></td>
+</tr>
+<tr>
+<td>OWASP Top 10 (sécurité web)</td>
+<td><a href="https://owasp.org/www-project-top-ten/">https://owasp.org/www-project-top-ten/</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="10-sécurité--check-list-minimale">10. Sécurité : check-list minimale</h2>
+<ul>
+<li><input type="checkbox" id="checkbox10"><label for="checkbox10"><code>SECRET_KEY</code> en variable d'environnement, <code>.env</code> dans <code>.gitignore</code></label></li>
+<li><input type="checkbox" id="checkbox11"><label for="checkbox11">Protection CSRF sur tous les formulaires (Flask-WTF)</label></li>
+<li><input type="checkbox" id="checkbox12"><label for="checkbox12">Mots de passe hachés (<code>generate_password_hash</code>)</label></li>
+<li><input type="checkbox" id="checkbox13"><label for="checkbox13">Requêtes via l'ORM uniquement (pas de SQL concaténé)</label></li>
+<li><input type="checkbox" id="checkbox14"><label for="checkbox14">Validation côté serveur de toutes les entrées</label></li>
+<li><input type="checkbox" id="checkbox15"><label for="checkbox15"><code>debug=False</code> en production</label></li>
+<li><input type="checkbox" id="checkbox16"><label for="checkbox16">HTTPS en production</label></li>
+</ul>
+<hr>
+<h2 id="11-modèle-de-demande-pour-générer-le-code-après-validation-de-la-conception">11. Modèle de demande pour générer le code (après validation de la conception)</h2>
+<p>Une fois les sections 1 à 6 remplies, on peut donner ce prompt :</p>
+<pre class="hljs"><code><div>Génère le projet Flask suivant, étape par étape, en commençant par l&#x27;étape 0.
+
+Base de données : [SQLite | PostgreSQL] via Flask-SQLAlchemy + Flask-Migrate
+Modèle de données : [coller la section 2]
+Menus : [coller la section 3]
+Matrice CRUD : [coller la section 4]
+Interface : Jinja2 + Tailwind CSS [CDN | CLI], fond d&#x27;écran : [piste choisie]
+Architecture : [coller la section 6]
+
+Contraintes : application factory, un blueprint par menu, Flask-WTF pour les
+formulaires, messages flash, pagination à 10 lignes, textes en français.
+Livre uniquement le code de l&#x27;étape demandée, puis attends ma validation.
+</div></code></pre>
+<hr>
+<h2 id="12-fiche-de-conception-vierge-à-copier-pour-chaque-projet">12. Fiche de conception vierge (à copier pour chaque projet)</h2>
+<pre class="hljs"><code><div>PROJET : ____________________
+
+[1] Objectif : ____________________
+    User stories :
+      - ____________________
+      - ____________________
+
+[2] Base de données : SQLite / PostgreSQL   (raison : __________)
+    Tables :
+      - ____________ (colonnes : ____________)
+      - ____________ (colonnes : ____________)
+    Relations : ____________________
+
+[3] Menus :
+      - ____________  →  URL : ______
+      - ____________  →  URL : ______
+
+[4] CRUD :   Menu : ________   [ ] Liste  [ ] Détail  [ ] Créer  [ ] Modifier  [ ] Supprimer
+
+[5] Interface : Tailwind (CDN / CLI) — fond : ____________ — couleur principale : ______
+
+[6] Authentification : oui / non
+[7] Déploiement : local / serveur ______
+</div></code></pre>
+
+</body>
+</html>

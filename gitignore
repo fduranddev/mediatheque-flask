@@ -1,0 +1,33 @@
+# Environnement virtuel
+.venv/
+venv/
+ENV/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Données, fichiers locaux et secrets
+instance/
+*.db
+*.db-journal
+*.db-wal
+*.db.bak
+*.sqlite*
+.env
+.env.*
+!.env.example
+
+# Éditeur / système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

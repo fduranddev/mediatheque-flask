@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>jinja2.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="exercices-pour-sentraîner-à-jinja2">Exercices pour s'entraîner à Jinja2</h1>
+<p>Oct 21, 2026 · @Fred</p>
+<p>Neuf petits exercices pour manipuler Jinja2 sans Flask, directement dans un script Python. Faites chaque exercice avant de lire sa solution.</p>
+<h2 id="mise-en-place">Mise en place</h2>
+<p>Installez Jinja2 (il est déjà présent si Flask est installé) :</p>
+<pre class="hljs"><code><div>pip install jinja2
+</div></code></pre>
+<p>Créez un fichier <code>exercices.py</code> avec ce petit outil. Il affiche le résultat d'un gabarit pour des données choisies :</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">from</span> jinja2 <span class="hljs-keyword">import</span> Environment
+
+env = Environment()
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">rendre</span>(<span class="hljs-params">modele, **donnees</span>):
+    <span class="hljs-built_in">print</span>(env.from_string(modele).render(**donnees))
+
+rendre(<span class="hljs-string">&#x27;Bonjour {{ nom }} !&#x27;</span>, nom=<span class="hljs-string">&#x27;Fred&#x27;</span>)
+</div></code></pre>
+<p>Lancez <code>python exercices.py</code>. Vous devez lire <code>Bonjour Fred !</code>. Pour chaque exercice, ajoutez le code à la suite du fichier et relancez-le.</p>
+<p>Les trois syntaxes à retenir :</p>
+<ul>
+<li><code>{{ ... }}</code> affiche une valeur ;</li>
+<li><code>{% ... %}</code> exécute une instruction (<code>if</code>, <code>for</code>, <code>set</code>, <code>block</code>...) ;</li>
+<li><code>{# ... #}</code> est un commentaire, jamais affiché.</li>
+</ul>
+<h2 id="exercice-1--afficher-des-variables">Exercice 1 – Afficher des variables</h2>
+<p>Données de départ :</p>
+<pre class="hljs"><code><div>livre = {<span class="hljs-string">&#x27;titre&#x27;</span>: <span class="hljs-string">&#x27;Les Misérables&#x27;</span>, <span class="hljs-string">&#x27;auteur&#x27;</span>: <span class="hljs-string">&#x27;Victor Hugo&#x27;</span>, <span class="hljs-string">&#x27;annee&#x27;</span>: <span class="hljs-number">1862</span>}
+tags = [<span class="hljs-string">&#x27;roman&#x27;</span>, <span class="hljs-string">&#x27;classique&#x27;</span>]
+</div></code></pre>
+<p><strong>Consigne</strong> : affichez exactement <code>Les Misérables (1862), genre : roman. Il y a 2 tags.</code> Le premier tag est à l'index 0 et le nombre de tags se calcule avec le filtre <code>length</code>.</p>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div>rendre(<span class="hljs-string">&#x27;&#x27;&#x27;{{ livre.titre }} ({{ livre.annee }}), genre : {{ tags[0] }}. Il y a {{ tags|length }} tags.&#x27;&#x27;&#x27;</span>, livre=livre, tags=tags)
+</div></code></pre>
+<p>Points à retenir : <code>livre.titre</code> et <code>livre['titre']</code> sont équivalents, et <code>tags[0]</code> lit le premier élément d'une liste. Une variable inconnue s'affiche comme une chaîne vide, sans erreur.</p>
+<h2 id="exercice-2--les-filtres">Exercice 2 – Les filtres</h2>
+<p>Un <strong>filtre</strong> transforme une valeur : on l'ajoute après une barre verticale, et on peut en enchaîner plusieurs.</p>
+<p><strong>Consigne</strong> : avec <code>titre='les misérables de victor hugo'</code>, affichez sur une ligne, séparés par <code>|</code> :</p>
+<ol>
+<li>le titre avec une majuscule à chaque mot ;</li>
+<li>le titre où les espaces sont remplacés par des tirets ;</li>
+<li>une variable <code>editeur</code> (non fournie) avec la valeur par défaut <code>inconnu</code>.</li>
+</ol>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div>rendre(<span class="hljs-string">&#x27;&#x27;&#x27;{{ titre|title }} | {{ titre|replace(&#x27; &#x27;, &#x27;-&#x27;) }} | {{ editeur|default(&#x27;inconnu&#x27;) }}&#x27;&#x27;&#x27;</span>, titre=<span class="hljs-string">&#x27;les misérables de victor hugo&#x27;</span>)
+</div></code></pre>
+<p>Résultat :</p>
+<pre class="hljs"><code><div>Les Misérables De Victor Hugo | les-misérables-de-victor-hugo | inconnu
+</div></code></pre>
+<p><strong>Pour essayer</strong> : testez <code>upper</code>, <code>lower</code>, <code>round(2)</code> sur <code>3.14159</code>, <code>sort</code> et <code>join(', ')</code> sur <code>['c', 'a', 'b']</code>, et <code>truncate(20)</code> sur <code>'Un très long titre de livre'</code> (résultat : <code>Un très long...</code>).</p>
+<h2 id="exercice-3--les-conditions">Exercice 3 – Les conditions</h2>
+<p><strong>Consigne</strong> : selon une <code>note</code>, affichez <code>Excellent</code> (4 ou plus), <code>Moyen</code> (2 ou plus) ou <code>Faible</code>. Testez avec 5, 3 et 1.</p>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div>modele = <span class="hljs-string">&#x27;&#x27;&#x27;{% if note &gt;= 4 %}Excellent{% elif note &gt;= 2 %}Moyen{% else %}Faible{% endif %}&#x27;&#x27;&#x27;</span>
+<span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> (<span class="hljs-number">5</span>, <span class="hljs-number">3</span>, <span class="hljs-number">1</span>):
+    rendre(modele, note=n)
+</div></code></pre>
+<p>Résultat : <code>Excellent</code>, <code>Moyen</code>, <code>Faible</code>, un par ligne.</p>
+<p><strong>Deuxième partie</strong> : vérifier qu'une variable existe et qu'une valeur est dans une liste.</p>
+<pre class="hljs"><code><div>modele = <span class="hljs-string">&#x27;&#x27;&#x27;{% if isbn is defined %}ISBN : {{ isbn }}{% else %}ISBN non renseigné{% endif %} | {% if &#x27;roman&#x27; in tags %}c&#x27;est un roman{% endif %}&#x27;&#x27;&#x27;</span>
+rendre(modele, tags=[<span class="hljs-string">&#x27;roman&#x27;</span>])
+</div></code></pre>
+<p>Résultat : <code>ISBN non renseigné | c'est un roman</code>. <code>is defined</code> est un <strong>test</strong> ; <code>in</code> vérifie l'appartenance à une liste.</p>
+<p><strong>Pour essayer</strong> : remplacez le <code>if</code> par la forme courte <code>{{ 'Lu' if lu else 'À lire' }}</code> avec <code>lu=True</code> puis <code>lu=False</code>.</p>
+<h2 id="exercice-4--les-boucles">Exercice 4 – Les boucles</h2>
+<p>Données :</p>
+<pre class="hljs"><code><div>livres = [
+    {<span class="hljs-string">&#x27;titre&#x27;</span>: <span class="hljs-string">&#x27;Dune&#x27;</span>, <span class="hljs-string">&#x27;annee&#x27;</span>: <span class="hljs-number">1965</span>},
+    {<span class="hljs-string">&#x27;titre&#x27;</span>: <span class="hljs-string">&#x27;Germinal&#x27;</span>, <span class="hljs-string">&#x27;annee&#x27;</span>: <span class="hljs-number">1885</span>},
+    {<span class="hljs-string">&#x27;titre&#x27;</span>: <span class="hljs-string">&#x27;Ulysse&#x27;</span>, <span class="hljs-string">&#x27;annee&#x27;</span>: <span class="hljs-number">1922</span>},
+]
+</div></code></pre>
+<p><strong>Consigne</strong> : affichez <code>1. Dune (1965), 2. Germinal (1885), 3. Ulysse (1922)</code> : une numérotation, et une virgule entre les éléments mais pas après le dernier.</p>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div>modele = <span class="hljs-string">&#x27;&#x27;&#x27;{% for l in livres %}{{ loop.index }}. {{ l.titre }} ({{ l.annee }}){% if not loop.last %}, {% endif %}{% endfor %}&#x27;&#x27;&#x27;</span>
+rendre(modele, livres=livres)
+</div></code></pre>
+<p>Dans une boucle, <code>loop.index</code> compte à partir de 1, et <code>loop.first</code> et <code>loop.last</code> valent vrai pour le premier et le dernier tour.</p>
+<p><strong>Liste vide</strong> : un bloc <code>else</code> s'exécute si la liste est vide.</p>
+<pre class="hljs"><code><div>rendre(<span class="hljs-string">&#x27;&#x27;&#x27;{% for l in livres %}{{ l.titre }}{% else %}Aucun livre{% endfor %}&#x27;&#x27;&#x27;</span>, livres=[])
+</div></code></pre>
+<p>Résultat : <code>Aucun livre</code>.</p>
+<p><strong>Parcourir un dictionnaire</strong> :</p>
+<pre class="hljs"><code><div>rendre(<span class="hljs-string">&#x27;&#x27;&#x27;{% for cle, valeur in livre.items() %}{{ cle }}={{ valeur }} {% endfor %}&#x27;&#x27;&#x27;</span>, livre={<span class="hljs-string">&#x27;titre&#x27;</span>: <span class="hljs-string">&#x27;Dune&#x27;</span>, <span class="hljs-string">&#x27;annee&#x27;</span>: <span class="hljs-number">1965</span>})
+</div></code></pre>
+<p>Résultat : <code>titre=Dune annee=1965 </code>.</p>
+<h2 id="exercice-5--variables-et-filtres-sur-les-listes">Exercice 5 – Variables et filtres sur les listes</h2>
+<p>Réutilisez la liste <code>livres</code> de l'exercice 4.</p>
+<p><strong>Consigne</strong> : affichez, avec ces quatre gabarits :</p>
+<ol>
+<li><code>3 livres</code> : le nombre de livres avec un <code>s</code> seulement s'il y en a plus d'un ;</li>
+<li><code>Dune / Germinal / Ulysse</code> : les titres séparés par <code>/</code> ;</li>
+<li>le nombre de livres postérieurs à 1900 ;</li>
+<li>les titres triés par année.</li>
+</ol>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div>rendre(<span class="hljs-string">&#x27;&#x27;&#x27;{% set total = livres|length %}{{ total }} livre{{ &#x27;s&#x27; if total &gt; 1 }}&#x27;&#x27;&#x27;</span>, livres=livres)
+rendre(<span class="hljs-string">&#x27;&#x27;&#x27;{{ livres|map(attribute=&#x27;titre&#x27;)|join(&#x27; / &#x27;) }}&#x27;&#x27;&#x27;</span>, livres=livres)
+rendre(<span class="hljs-string">&#x27;&#x27;&#x27;{{ livres|selectattr(&#x27;annee&#x27;, &#x27;gt&#x27;, 1900)|list|length }}&#x27;&#x27;&#x27;</span>, livres=livres)
+rendre(<span class="hljs-string">&#x27;&#x27;&#x27;{% for l in livres|sort(attribute=&#x27;annee&#x27;) %}{{ l.titre }} {% endfor %}&#x27;&#x27;&#x27;</span>, livres=livres)
+</div></code></pre>
+<p>Résultats : <code>3 livres</code>, <code>Dune / Germinal / Ulysse</code>, <code>2</code>, <code>Germinal Ulysse Dune </code>.</p>
+<p><code>set</code> crée une variable dans le gabarit. <code>map(attribute=...)</code> extrait un champ de chaque élément, <code>selectattr</code> filtre selon un champ (<code>gt</code> signifie « plus grand que »), et <code>sort(attribute=...)</code> trie.</p>
+<h2 id="exercice-6--les-macros">Exercice 6 – Les macros</h2>
+<p>Une <strong>macro</strong> est une fonction de gabarit : elle évite de répéter un morceau de HTML.</p>
+<p><strong>Consigne</strong> : écrivez une macro <code>carte(titre, auteur)</code> qui affiche <code>[titre - auteur]</code>, avec <code>anonyme</code> comme auteur par défaut. Appelez-la avec et sans auteur.</p>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div>modele = <span class="hljs-string">&#x27;&#x27;&#x27;{% macro carte(titre, auteur=&#x27;anonyme&#x27;) %}[{{ titre }} - {{ auteur }}]{% endmacro %}{{ carte(&#x27;Dune&#x27;, &#x27;Frank Herbert&#x27;) }} {{ carte(&#x27;Poème&#x27;) }}&#x27;&#x27;&#x27;</span>
+rendre(modele)
+</div></code></pre>
+<p>Résultat : <code>[Dune - Frank Herbert] [Poème - anonyme]</code>.</p>
+<h2 id="exercice-7--léchappement-html">Exercice 7 – L'échappement HTML</h2>
+<p>Quand l'échappement automatique est actif, les caractères <code>&lt;</code>, <code>&gt;</code> et <code>&amp;</code> sont transformés pour qu'un texte saisi par un utilisateur ne puisse pas injecter de HTML. Flask l'active pour les fichiers <code>.html</code>.</p>
+<p><strong>Consigne</strong> : affichez la même chaîne <code>&lt;b&gt;gras&lt;/b&gt;</code> d'abord échappée, puis telle quelle.</p>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div>env_html = Environment(autoescape=<span class="hljs-literal">True</span>)
+<span class="hljs-built_in">print</span>(env_html.from_string(<span class="hljs-string">&#x27;&#x27;&#x27;{{ texte }} | {{ texte|safe }}&#x27;&#x27;&#x27;</span>).render(texte=<span class="hljs-string">&#x27;&lt;b&gt;gras&lt;/b&gt;&#x27;</span>))
+</div></code></pre>
+<p>Résultat :</p>
+<pre class="hljs"><code><div>&amp;lt;b&amp;gt;gras&amp;lt;/b&amp;gt; | &lt;b&gt;gras&lt;/b&gt;
+</div></code></pre>
+<p>Le filtre <code>safe</code> désactive l'échappement : ne l'utilisez que sur du contenu dont vous êtes sûr, jamais sur ce que saisit un visiteur.</p>
+<h2 id="exercice-8--lhéritage-de-templates">Exercice 8 – L'héritage de templates</h2>
+<p>C'est le mécanisme de votre <code>base.html</code>. Ici, les gabarits sont définis dans un dictionnaire pour rester dans un seul fichier.</p>
+<p><strong>Consigne</strong> : créez un <code>base.html</code> avec les blocs <code>titre</code> (valeur par défaut <code>Accueil</code>) et <code>contenu</code>, puis un <code>liste.html</code> qui l'hérite, donne le titre <code>Livres</code> et affiche une liste <code>&lt;ul&gt;</code> de titres.</p>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">from</span> jinja2 <span class="hljs-keyword">import</span> DictLoader
+
+env2 = Environment(loader=DictLoader({
+    <span class="hljs-string">&#x27;base.html&#x27;</span>: <span class="hljs-string">&#x27;&#x27;&#x27;&lt;title&gt;{% block titre %}Accueil{% endblock %}&lt;/title&gt;
+&lt;main&gt;{% block contenu %}{% endblock %}&lt;/main&gt;&#x27;&#x27;&#x27;</span>,
+    <span class="hljs-string">&#x27;liste.html&#x27;</span>: <span class="hljs-string">&#x27;&#x27;&#x27;{% extends &#x27;base.html&#x27; %}
+{% block titre %}Livres{% endblock %}
+{% block contenu %}&lt;ul&gt;{% for l in livres %}&lt;li&gt;{{ l }}&lt;/li&gt;{% endfor %}&lt;/ul&gt;{% endblock %}&#x27;&#x27;&#x27;</span>,
+}))
+<span class="hljs-built_in">print</span>(env2.get_template(<span class="hljs-string">&#x27;liste.html&#x27;</span>).render(livres=[<span class="hljs-string">&#x27;Dune&#x27;</span>, <span class="hljs-string">&#x27;Ulysse&#x27;</span>]))
+</div></code></pre>
+<p>Résultat :</p>
+<pre class="hljs"><code><div>&lt;title&gt;Livres&lt;/title&gt;
+&lt;main&gt;&lt;ul&gt;&lt;li&gt;Dune&lt;/li&gt;&lt;li&gt;Ulysse&lt;/li&gt;&lt;/ul&gt;&lt;/main&gt;
+</div></code></pre>
+<p><strong>Pour essayer</strong> : dans <code>liste.html</code>, remplacez le bloc titre par <code>{% block titre %}{{ super() }} - Livres{% endblock %}</code>. <code>super()</code> reprend le contenu du bloc parent : vous obtenez <code>&lt;title&gt;Accueil - Livres&lt;/title&gt;</code>.</p>
+<p><code>{% include 'fichier.html' %}</code> est l'autre outil de réutilisation : il insère un morceau de page à l'endroit voulu (un pied de page, par exemple), alors que <code>extends</code> définit le squelette complet.</p>
+<h2 id="exercice-9--mini-projet--un-tableau-de-livres">Exercice 9 – Mini-projet : un tableau de livres</h2>
+<p>Rassemblez tout : une boucle, un filtre, une alternance de classes et un cas liste vide.</p>
+<p><strong>Consigne</strong> : avec <code>livres = [{'titre': 'dune', 'annee': 1965}, {'titre': 'germinal', 'annee': 1885}]</code>, produisez un tableau HTML. Chaque titre commence par une majuscule, et les lignes ont tour à tour la classe <code>pair</code> et <code>impair</code>. Si la liste est vide, affichez une ligne <code>Aucun livre</code>.</p>
+<p><strong>Solution</strong></p>
+<pre class="hljs"><code><div>env3 = Environment(trim_blocks=<span class="hljs-literal">True</span>, lstrip_blocks=<span class="hljs-literal">True</span>)
+modele = <span class="hljs-string">&#x27;&#x27;&#x27;&lt;table&gt;
+{% for l in livres %}
+  &lt;tr class=&#x27;{{ loop.cycle(&#x27;pair&#x27;, &#x27;impair&#x27;) }}&#x27;&gt;&lt;td&gt;{{ l.titre|title }}&lt;/td&gt;&lt;td&gt;{{ l.annee }}&lt;/td&gt;&lt;/tr&gt;
+{% else %}
+  &lt;tr&gt;&lt;td&gt;Aucun livre&lt;/td&gt;&lt;/tr&gt;
+{% endfor %}
+&lt;/table&gt;&#x27;&#x27;&#x27;</span>
+<span class="hljs-built_in">print</span>(env3.from_string(modele).render(livres=[{<span class="hljs-string">&#x27;titre&#x27;</span>: <span class="hljs-string">&#x27;dune&#x27;</span>, <span class="hljs-string">&#x27;annee&#x27;</span>: <span class="hljs-number">1965</span>}, {<span class="hljs-string">&#x27;titre&#x27;</span>: <span class="hljs-string">&#x27;germinal&#x27;</span>, <span class="hljs-string">&#x27;annee&#x27;</span>: <span class="hljs-number">1885</span>}]))
+</div></code></pre>
+<p>Résultat :</p>
+<pre class="hljs"><code><div>&lt;table&gt;
+  &lt;tr class='pair'&gt;&lt;td&gt;Dune&lt;/td&gt;&lt;td&gt;1965&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr class='impair'&gt;&lt;td&gt;Germinal&lt;/td&gt;&lt;td&gt;1885&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+</div></code></pre>
+<p>Les options <code>trim_blocks</code> et <code>lstrip_blocks</code> suppriment les lignes vides laissées par les balises <code>{% ... %}</code>. Essayez ensuite avec <code>livres=[]</code>.</p>
+<h2 id="aide-mémoire">Aide-mémoire</h2>
+<ul>
+<li><strong>Afficher</strong> : <code>{{ variable }}</code>, <code>{{ dico.cle }}</code>, <code>{{ liste[0] }}</code>.</li>
+<li><strong>Filtres</strong> : <code>{{ x|upper }}</code>, <code>|lower</code>, <code>|title</code>, <code>|length</code>, <code>|default('...')</code>, <code>|join(', ')</code>, <code>|sort</code>, <code>|map(attribute='...')</code>, <code>|safe</code>.</li>
+<li><strong>Conditions</strong> : <code>{% if %}</code>, <code>{% elif %}</code>, <code>{% else %}</code>, <code>{% endif %}</code>, avec <code>is defined</code>, <code>in</code>, <code>not</code>.</li>
+<li><strong>Boucles</strong> : <code>{% for x in liste %}</code>, <code>loop.index</code>, <code>loop.first</code>, <code>loop.last</code>, <code>loop.cycle(...)</code>, bloc <code>{% else %}</code> si vide.</li>
+<li><strong>Variables</strong> : <code>{% set nom = valeur %}</code>.</li>
+<li><strong>Macros</strong> : <code>{% macro nom(arg) %}...{% endmacro %}</code>.</li>
+<li><strong>Réutilisation</strong> : <code>{% extends %}</code>, <code>{% block %}</code>, <code>super()</code>, <code>{% include %}</code>.</li>
+<li><strong>Commentaire</strong> : <code>{# ... #}</code>.</li>
+</ul>
+<p>Pour retrouver ces notions dans une vraie application, reprenez le tutoriel sur « Ma médiathèque » : <code>base.html</code> (héritage, boucle, tests, messages flash) et <code>liste.html</code> (boucles, filtres, macros possibles).</p>
+
+</body>
+</html>

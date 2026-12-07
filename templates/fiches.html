@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Fiches de lecture{% endblock %}
+{% block contenu %}
+<h1>Fiches de lecture</h1>
+<p class="lead">Les livres de votre collection qui ont une fiche au format PDF.</p>
+<section class="card">
+<ul>
+{% for l in livres %}
+<li><a href="{{ url_for('fiche', id=l.id) }}" target="_blank" rel="noopener">{{ l.auteur }} — {{ l.titre }}</a></li>
+{% else %}
+<li>Aucune fiche pour l’instant. Ouvrez un livre avec « Modifier » et choisissez son PDF.</li>
+{% endfor %}
+</ul>
+</section>
+{% endblock %}
