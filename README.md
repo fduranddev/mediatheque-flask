@@ -32,6 +32,8 @@ SELECT * FROM livre;
 ```
 
 ## ChatGPT
+
+```bash
 /fiche-de-lecture Orwell, 1984
 
 /livre_auteur
@@ -58,13 +60,18 @@ DVDS = [
 
 /cd_chanteur Artiste, Titre du CD
 /cd_chanteur Gwenaël Kerléo, Terre Celte
+```
 
+```python
 CDS = [
     # (titre, artiste, année, label, genre)
 
     ("Terre Celte", "Gwenaël Kerléo", 1996, "Coop Breizh", "Musique celtique"),
 ]
 
+```
+
+```sql
 SELECT auteur, titre
 FROM livre
 ORDER BY auteur ASC, titre ASC;
@@ -107,6 +114,7 @@ HAVING COUNT(*) > 1;
 │ Soumission à l'autorité      │ MILGRAM Stanley │           2 │
 │ Un peu, beaucoup, à la folie │ MORIARTY Liane  │           2 │
 ╰──────────────────────────────┴─────────────────┴─────────────╯
+```
 
 ## Sauvegarde
 
@@ -117,11 +125,13 @@ HAVING COUNT(*) > 1;
 ```
 
 - **2ème méthode:**
+  
 ```sql
 VACUUM INTO 'sauvegardes/mediatheque_2027_12_09.db';
 ```
 
 - **3ème méthode:**
+  
 ```sql
 .output sauvegardes/mediatheque_dump.sql
 .dump
@@ -130,7 +140,7 @@ VACUUM INTO 'sauvegardes/mediatheque_2027_12_09.db';
 .sh dir sauvegardes/
 mediatheque_2027_12_09.db  mediatheque_dump.sql
 mediatheque_backup.db
-``
+```
 
 ## Restauration
 
