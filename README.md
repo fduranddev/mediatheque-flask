@@ -110,13 +110,19 @@ HAVING COUNT(*) > 1;
 
 ## Sauvegarde
 
-1ère méthode:
+- **1ère méthode:**
+
+```sql
 .backup sauvegardes/mediatheque_backup.db
+```
 
-2ème méthode:
+- **2ème méthode:**
+```sql
 VACUUM INTO 'sauvegardes/mediatheque_2027_12_09.db';
+```
 
-3ème méthode:
+- **3ème méthode:**
+```sql
 .output sauvegardes/mediatheque_dump.sql
 .dump
 .output
@@ -124,9 +130,11 @@ VACUUM INTO 'sauvegardes/mediatheque_2027_12_09.db';
 .sh dir sauvegardes/
 mediatheque_2027_12_09.db  mediatheque_dump.sql
 mediatheque_backup.db
+``
 
 ## Restauration
 
+```sql
 .restore sauvegardes/mediatheque_backup.db
 PRAGMA integrity_check;
 ╭─────────────────╮
@@ -157,3 +165,4 @@ SELECT COUNT(*) FROM livre;
 ╞══════════╡
 │     2108 │
 ╰──────────╯
+```
