@@ -19,7 +19,7 @@ pip install -r requirements.txt
 flask --app app run --debug
 ```
 
-## Export de la base de données Sqlite au format livre.csv
+## ***Export de la base de données Sqlite au format livre.csv***
 
 ```bash
 sqlite3 mediatheque.db 
@@ -31,7 +31,7 @@ SELECT * FROM livre;
 .quit
 ```
 
-## ChatGPT
+## ***ChatGPT***
 
 ```bash
 /fiche-de-lecture Orwell, 1984
@@ -71,7 +71,7 @@ CDS = [
 
 ```
 
-# Requêtes utiles
+# ***Requêtes utiles***
 
 ```sql
 SELECT auteur, titre
@@ -115,7 +115,7 @@ HAVING COUNT(*) > 1;
 ╰──────────────────────────────┴─────────────────┴─────────────╯
 ```
 
-## Sauvegarde
+## ***Sauvegarde***
 
 - **1ère méthode:**
 
@@ -141,7 +141,7 @@ mediatheque_2027_12_09.db  mediatheque_dump.sql
 mediatheque_backup.db
 ```
 
-## Restauration
+## ***Restauration***
 
 ```sql
 .restore sauvegardes/mediatheque_backup.db
