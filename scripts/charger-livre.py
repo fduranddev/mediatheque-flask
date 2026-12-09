@@ -1,207 +1,62 @@
+import sys
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 from app import app, db, Livre
 
-# (auteur, titre, éditeur, année, catégorie)
-
 LIVRES = [
-    # (auteur, titre, éditeur, année, genre)
-    ("TAILLEMITE Étienne", "Histoire ignorée de la marine française", "Perrin", 2003, "Histoire"),
-    ("TAINE Hippolyte", "Les Origines de la France contemporaine", "Hachette", 1875, "Histoire"),
-    ("TALEB Nassim Nicholas", "Le Cygne noir", "Les Belles Lettres", 2007, "Essai"),
-    ("TARDIEU Laurence", "Rêve d'amour", "Actes Sud", 2019, "Roman"),
-    ("TCHEKHOV Anton", "Histoires pour rire et sourire", "Gallimard", 1885, "Nouvelles"),
-    ("TEJPAL Tarun", "Loin de Chandigarh", "Belfond", 2012, "Roman"),
-    ("TESSON Sylvain", "Avec les fées", "Éditions de l'Observatoire", 2021, "Récit"),
-    ("TEURTRIE David", "Russie : le retour de la puissance", "Armand Colin", 2021, "Géopolitique"),
-    ("THACKERAY William Makepeace", "La Foire aux vanités", "Gallimard", 1848, "Roman"),
-    ("THAMES & HUDSON", "The Cathedral Builders of the Middle Ages", "Thames & Hudson", 1957, "Histoire"),
-    ("THÉVENIN René", "Mœurs et histoire des Indiens d'Amérique du Nord", "Payot", 1928, "Histoire"),
-    ("THIBAULT Bernard", "La CGT", "Le Cherche Midi", 2001, "Essai"),
-    ("THILLIEZ Franck", "Vertige", "Fleuve Noir", 2011, "Thriller"),
-    ("THOMAS Gordon", "Histoire secrète du Mossad", "Nouveau Monde", 1999, "Histoire"),
-    ("THOMPSON Mel", "S'initier à la philosophie", "Marabout", 2000, "Philosophie"),
-    ("THOREAU Henry David", "Walden", "Gallimard", 1854, "Essai"),
-    ("THUCYDIDE", "Histoire de la guerre du Péloponnèse 1", "Gallimard", -411, "Histoire"),
-    ("THUCYDIDE", "Histoire de la guerre du Péloponnèse 2", "Gallimard", -411, "Histoire"),
-    ("TIGNOUS", "Tas de riches", "Les Échappés", 2013, "Humour"),
-    ("TILLION Germaine", "Ravensbrück", "Seuil", 1973, "Témoignage"),
-    ("TOBIE Nathan", "Ce pays qui te ressemble", "L'Harmattan", 2016, "Récit"),
-    ("TOLKIEN J.R.R.", "Le Seigneur des anneaux : Les Deux Tours", "Christian Bourgois", 1954, "Fantasy"),
-    ("TOLKIEN J.R.R.", "Le Seigneur des anneaux : Le Retour du roi", "Christian Bourgois", 1955, "Fantasy"),
-    ("TOLSTOÏ Léon", "La Guerre et la Paix 1", "Gallimard", 1869, "Roman"),
-    ("TOLSTOÏ Léon", "La Guerre et la Paix 2", "Gallimard", 1869, "Roman"),
-    ("TOLSTOÏ Léon", "Une paysanne russe", "Gallimard", 1856, "Nouvelles"),
-    ("TOLSTOÏ Léon", "Anna Karénine", "Gallimard", 1877, "Roman"),
-    ("TOOLE John Kennedy", "La Conjuration des imbéciles", "Robert Laffont", 1980, "Roman"),
-    ("TOOZE Adam", "Le Salaire de la destruction : formation et ruine de l'économie nazie", "Les Belles Lettres", 2006, "Histoire"),
-    ("TORRETON Philippe", "Jacques à la guerre", "Flammarion", 2017, "Récit"),
-    ("TOURGUENIEV Ivan", "Mémoires d'un chasseur", "Gallimard", 1852, "Nouvelles"),
-    ("TOYNBEE Arnold", "L'Histoire", "Elsevier", 1951, "Histoire"),
-    ("TOYNBEE Arnold", "Les Massacres des Arméniens", "Payot", 1915, "Histoire"),
-    ("TRAN-NHUT", "L'Esprit de la renarde", "Philippe Picquier", 2005, "Roman"),
-    ("TROTSKY Léon", "Textes et débats", "Éditions sociales", 1970, "Essai"),
-    ("TROTSKY Léon", "Ma vie", "Gallimard", 1930, "Autobiographie"),
-    ("TROYAT Henri", "La Traque", "Flammarion", 1973, "Roman"),
-    ("TROYAT Henri", "Le Sac et la Cendre / Étrangers sur la terre", "Flammarion", 1950, "Roman"),
-    ("TROYAT Henri", "Cent un coups de canon", "Flammarion", 1978, "Roman"),
-    ("TROYAT Henri", "Le Pain de l'étranger", "Flammarion", 1953, "Roman"),
-    ("TROYAT Henri", "Le Moscovite : les désordres secrets", "Flammarion", 1974, "Roman"),
-    ("TROYAT Henri", "Les Héritiers de l'avenir : Le Cahier", "Flammarion", 1968, "Roman"),
-    ("TROYAT Henri", "Les Héritiers de l'avenir : Cent coups de canon", "Flammarion", 1978, "Roman"),
-    ("TROYAT Henri", "Anne Prédaille", "Flammarion", 1971, "Roman"),
-    ("TROYAT Henri", "Romans d'hier", "Flammarion", 1984, "Roman"),
-    ("TULARD Jean", "Napoléon : les grands moments d'un destin", "Fayard", 2006, "Histoire"),
-    ("TYMOWSKI Michał", "Une histoire de la Pologne", "Noir sur Blanc", 2003, "Histoire"),
-    ("SUN TZU", "L'Art de la guerre", "Flammarion", -500, "Philosophie"),
-    ("VALLÈS Jules", "L'Enfant", "Charpentier", 1879, "Roman"),
-    ("VALLÈS Jules", "Le Bachelier", "Charpentier", 1881, "Roman"),
-    ("VALLÈS Jules", "L'Insurgé", "Charpentier", 1886, "Roman"),
-    ("VALLET Odon", "Petit lexique des idées fausses sur les religions", "Albin Michel", 2008, "Essai"),
-    ("VAN REYBROUCK David", "Congo : une histoire", "Actes Sud", 2010, "Histoire"),
-    ("VARGAS LLOSA Mario", "La Ville et les Chiens", "Gallimard", 1963, "Roman"),
-    ("VAROUFAKIS Yanis", "Mon cours d'économie idéal", "Les Liens qui libèrent", 2023, "Économie"),
-    ("VAUGHAN Sarah", "La Ferme du bout du monde", "Les Escales", 2016, "Roman"),
-    ("VENTRELLA Rosa", "Les Enfants de Haretz", "Héloïse d'Ormesson", 2016, "Roman"),
-    ("VERNE Jules", "Cinq semaines en ballon", "Hetzel", 1863, "Roman"),
-    ("VERNE Jules", "De la Terre à la Lune", "Hetzel", 1865, "Roman"),
-    ("VERNE Jules", "L'Île mystérieuse", "Hetzel", 1874, "Roman"),
-    ("VERNE Jules", "Michel Strogoff", "Hetzel", 1876, "Roman"),
-    ("VERNE Jules", "Robur le conquérant", "Hetzel", 1886, "Roman"),
-    ("VERNE Jules", "Vingt mille lieues sous les mers", "Hetzel", 1870, "Roman"),
-    ("VERNE Jules", "Voyage au centre de la Terre", "Hetzel", 1864, "Roman"),
-    ("VERNE Jules", "Le Tour du monde en 80 jours", "Hetzel", 1873, "Roman"),
-    ("VERNE Jules", "Le Château des Carpathes", "Hetzel", 1892, "Roman"),
-    ("VERNEUIL Henri", "Mayrig", "Robert Laffont", 1985, "Récit"),
-    ("VIARD Jean", "Une société si vivante", "Éditions de l'Aube", 2011, "Sociologie"),
-    ("VIDAL Dominique", "Palestine : le jeu des puissants", "Delga", 2012, "Géopolitique"),
-    ("VIGGERS Karen", "La Maison des hautes falaises", "Les Escales", 2011, "Roman"),
-    ("VIGGERS Karen", "La Mémoire des embruns", "Les Escales", 2013, "Roman"),
-    ("VINGTRAS Marieke", "Blizzard", "Actes Sud", 2024, "Roman"),
-    ("VIOLLIER Yves", "La Chanson de Molly Malone", "De Borée", 2014, "Roman"),
-    ("VLERICK Colette", "La Fille du goémonier", "Presses de la Cité", 2014, "Roman"),
-    ("VLERICK Colette", "L'Herbe à la reine", "Presses de la Cité", 2016, "Roman"),
-    ("VOLTAIRE", "Candide", "Lambert", 1759, "Roman"),
-    ("VOLTAIRE", "Zadig", "Gallimard", 1747, "Roman"),
-    ("VOLTAIRE", "De l'horrible danger de la lecture", "Gallimard", 1765, "Essai"),
-    ("VOLTAIRE", "Romans et contes", "Gallimard", 1767, "Nouvelles"),
-    ("VOLTAIRE Émile", "Histoire de la musique", "Hachette", 1900, "Musique"),
-    ("VUILLARD Jean-Louis", "Le Nazisme dans la civilisation", "L'Harmattan", 2011, "Histoire"),
-    ("VUILLERMOZ Jacques", "Paris-Beyrouth", "L'Harmattan", 2015, "Récit"),
-    ("VULLIERME Max", "L'Éthique protestante et l'esprit du capitalisme", "PUF", 1989, "Sociologie"),
-    ("VOLTAIRE", "Traité sur la tolérance", "GF Flammarion", 1763, "Philosophie"),
-    ("WEBER Olivier", "Le Faucon afghan : voyage au pays des talibans", "Robert Laffont", 2001, "Récit"),
-    ("WERBER Édith", "La France en guerre 1914-1915", "Perrin", 2016, "Histoire"),
-    ("WHARTON Edith", "Les Enfants Jéromine", "Flammarion", 1922, "Roman"),
-    ("WIDGERY Alban G.", "Les Grandes Doctrines de l'histoire", "Gallimard", 1922, "Histoire"),
-    ("WIEVIORKA Olivier", "Histoire de la Résistance", "Perrin", 2013, "Histoire"),
-    ("WIEVIORKA Michel", "La Religion", "Gallimard", 2012, "Sociologie"),
-    ("WILDE Oscar", "Le Portrait de Dorian Gray", "Gallimard", 1890, "Roman"),
-    ("WILLOCKS Tim", "Les Chemins de la liberté", "Sonatine", 2013, "Roman"),
-    ("WINGATE Michel", "Clémenceau", "Perrin", 2000, "Biographie"),
-    ("WINKIN Yves", "La Nouvelle Communication", "Seuil", 1981, "Communication"),
-    ("WINOCK Michel", "La Griffe du chien", "Stock", 2019, "Essai"),
-    ("WINSLOW Thaddeus", "Béira, chef de la police secrète stalinienne", "Fayard", 1995, "Histoire"),
-    ("WITTLIN Józef", "Le Bûcher des vanités", "Noir sur Blanc", 1935, "Roman"),
-    ("WOLFF Dominique", "L'Autre Mondialisation", "La Découverte", 2004, "Essai"),
-    ("WOLTON Adib", "Liban, de la non-république à la république poubelle", "L'Harmattan", 2019, "Géopolitique"),
-    ("YALOM Irvin D.", "Le Problème Spinoza", "Galaade", 2012, "Roman"),
-    ("YALOM Ma Yan", "Le Journal de Ma Yan", "Robert Laffont", 2002, "Témoignage"),
-    ("YALOM Irvin D.", "La Méthode Schopenhauer", "Galaade", 2005, "Roman"),
-    ("YAMATA Kikou", "La Dame de beauté", "Stock", 1931, "Roman"),
-    ("YAN Paul", "Voyage au centre du malaise français", "L'Harmattan", 2015, "Essai"),
-    ("YONNET Robyn", "L'Âme du temple", "Actes Sud", 2018, "Roman"),
-    ("ZIEGLER Robert", "Le Grand Livre des philosophes", "Eyrolles", 2014, "Philosophie"),
-    ("ZOLA Émile", "Germinal", "Charpentier", 1885, "Roman"),
-    ("ZOLA Émile", "La Bête humaine", "Charpentier", 1890, "Roman"),
-    ("ZOLA Émile", "La Conquête de Plassans", "Charpentier", 1874, "Roman"),
-    ("ZOLA Émile", "La Curée", "Lacroix", 1871, "Roman"),
-    ("ZOLA Émile", "La Fortune des Rougon", "Lacroix", 1871, "Roman"),
-    ("ZOLA Émile", "L'Assommoir", "Charpentier", 1877, "Roman"),
-    ("ZOLA Émile", "Le Ventre de Paris", "Charpentier", 1873, "Roman"),
-    ("ZOLA Émile", "Thérèse Raquin", "Lacroix", 1867, "Roman"),
-    ("ZOLA Émile", "Au Bonheur des dames", "Charpentier", 1883, "Roman"),
-    ("ZOLA Émile", "L'Argent", "Charpentier", 1891, "Roman"),
-    ("ZOLA Émile", "Le Docteur Pascal", "Charpentier", 1893, "Roman"),
-    ("ZOLA Émile", "La Débâcle", "Charpentier", 1892, "Roman"),
-    ("ZOLA Émile", "La Faute de l'abbé Mouret", "Charpentier", 1875, "Roman"),
-    ("ZOLA Émile", "Nana", "Charpentier", 1880, "Roman"),
-    ("ZOLA Émile", "Pot-Bouille", "Charpentier", 1882, "Roman"),
-    ("ZOLA Émile", "Une page d'amour", "Charpentier", 1878, "Roman"),
-    ("ZOLA Émile", "La Joie de vivre", "Charpentier", 1884, "Roman"),
-    ("ZOLA Émile", "La Terre", "Charpentier", 1887, "Roman"),
-    ("ZOLA Émile", "Le Rêve", "Flammarion", 1888, "Roman"),
-    ("ZOLA Émile", "L'Œuvre", "Charpentier", 1886, "Roman"),
-    ("ZOLA Émile", "Son Excellence Eugène Rougon", "Charpentier", 1876, "Roman"),
-    ("ZUSAK Markus", "La Voleuse de livres", "OH! Éditions", 2005, "Roman"),
-    ("ZWEIG Stefan", "La Confusion des sentiments", "Grasset", 1927, "Nouvelles"),
-    ("ZWEIG Stefan", "Le Joueur d'échecs", "Grasset", 1942, "Nouvelles"),
-    ("ZWEIG Stefan", "Vienne, ville de rêve", "Grasset", 1924, "Récit"),
-    ("ZWEIG Stefan", "Balzac", "Grasset", 1950, "Biographie"),
-    ("ZWEIG Stefan", "Nietzsche", "Stock", 1939, "Biographie"),
-    ("QUADENS Pol", "Philosophie de la soustraction", "L'Harmattan", 2016, "Philosophie"),
-    ("TROYAT Henri", "Le Troisième Bonheur", "Flammarion", 1982, "Roman"),
-    ("PHUMU MBAMBI Dominique", "Mouvements de résistance en Afrique", "L'Harmattan", 2014, "Histoire"),
-    ("DE CLOSETS François", "La Parenthèse boomers", "Fayard", 2023, "Essai"),
-    ("GENTILE Emilio", "Qu'est-ce que le fascisme ?", "Gallimard", 2004, "Histoire"),
-    ("LÉON XIV", "Magnifique humanité : Encyclique", "Cerf", 2025, "Religion"),
-    ("SCHEIDLER Fabian", "La Fin de la mégamachine", "Seuil", 2020, "Essai"),
-    ("SOUTOU Georges-Henri", "Europa ! Les projets européens de l'Allemagne nazie et de l'Italie fasciste", "Tallandier", 2021, "Histoire"),
-    ("STEFANOVITCH Yvan", "Aux frais de la princesse", "Grasset", 2022, "Récit"),
-    ("WAHL Alfred", "La Seconde Histoire du nazisme : dans l'Allemagne fédérale depuis 1945", "Armand Colin", 2006, "Histoire"),
-    ("DEBRÉ Jean-Louis", "Ce que je ne pouvais pas dire", "Robert Laffont", 2016, "Récit"),
-    ("GODELIER Maurice", "Quand l'Occident s'empare du monde : XVe-XXIe siècle", "CNRS Éditions", 2022, "Histoire"),
-    ("FREUD Sigmund", "Essais de psychanalyse appliquée", "Gallimard", 1933, "Psychanalyse"),
-    ("DE FUNÈS Julia", "Coup de philo", "Éditions de l'Observatoire", 2020, "Philosophie"),
-    ("LÉNINE", "Karl Marx et la doctrine", "Éditions sociales", 1913, "Philosophie"),
-    ("GABELLA / REGNAULT / MALATINI / NEAU-DUFOUR", "De Gaulle Tome 1 BD", "Casterman", 2020, "Bande dessinée"),
-    ("GABELLA / REGNAULT / MALATINI / NEAU-DUFOUR", "De Gaulle Tome 2 BD", "Casterman", 2021, "Bande dessinée"),
-    ("GABELLA / REGNAULT / MALATINI / NEAU-DUFOUR", "De Gaulle Tome 3 BD", "Casterman", 2022, "Bande dessinée"),
-    ("MARLEIX Olivier", "Dissolution française", "Albin Michel", 2024, "Essai"),
-    ("ALBERT Marvin", "Les Incorruptibles", "Fleuve Noir", 1960, "Roman"),
-    ("BURDEAU Georges", "La Démocratie", "Seuil", 1956, "Philosophie"),
-    ("SERVOLIN Claude", "L'Agriculture moderne", "Seuil", 1989, "Économie"),
-    ("GAUCHET Marcel", "Comprendre le malheur français : Macron, les leçons d'un échec Tome 2", "Stock", 2024, "Essai"),
-    ("CHÂTELET François", "Une histoire de la raison : entretiens avec Émile Noël", "Seuil", 1992, "Philosophie"),
-    ("FREUD Sigmund", "Mémoire, souvenirs, oublis", "Gallimard", 1920, "Psychanalyse"),
-    ("CHAPOUTOT Johann", "Histoire de l'Allemagne de 1806 à nos jours", "PUF", 2017, "Histoire"),
-    ("MOLLARD Claude", "L'Ingénierie culturelle", "PUF", 1994, "Essai"),
-    ("MIQUEL Pierre", "Les Enfants de la patrie Tome 1", "Fayard", 2002, "Histoire"),
-    ("MIQUEL Pierre", "Les Enfants de la patrie Tome 2", "Fayard", 2003, "Histoire"),
-    ("BOISSINOT Alain / FERRY Luc", "La plus belle histoire de l'école", "Robert Laffont", 2013, "Essai"),
-    ("DRUON Maurice", "La Fin des hommes Tome 1 : Les Grandes Familles", "Julliard", 1948, "Roman"),
-    ("VAXELAIRE Daniel", "Chasseur de noirs", "Phébus", 2005, "Roman"),
-    ("ZHU Xiao-Mei", "La Rivière et son secret", "Robert Laffont", 2007, "Récit"),
-    ("KATCHANOVSKI Ivan", "Le Massacre de Maïdan en Ukraine", "L'Harmattan", 2024, "Histoire"),
-    ("GIRAUX Delphine", "Six ans à t'attendre", "Cherche Midi", 2023, "Récit"),
-    ("BADHWAR Inderjit", "La Chambre des parfums", "Belfond", 2014, "Roman"),
-    ("SANSOM C.J.", "Les Larmes du Diable", "Héloïse d'Ormesson", 2010, "Roman"),
-    ("GARDNER Nuala", "Le Chien et l'Enfant qui ne savait pas aimer", "Robert Laffont", 2008, "Récit"),
-    ("LABORIE Christian", "Les Enfants de Val Fleuri", "De Borée", 2015, "Roman"),
-    ("DRUON Maurice", "Ordonnances pour un État malade", "Plon", 1985, "Essai"),
-    ("DRUON Maurice", "La Fin des hommes Tome 2 : La Chute des corps", "Julliard", 1950, "Roman"),
-    ("DRUON Maurice", "La Fin des hommes Tome 3 : Rendez-vous aux enfers", "Julliard", 1951, "Roman"),
-    ("MÉLENCHON Jean-Luc", "L'Avenir en commun, le programme de la Nouvelle France", "Seuil", 2016, "Essai"),
-    ("MELMAN Charles", "L'Homme sans gravité", "Denoël", 2002, "Psychanalyse"),
-    ("ARDITI Métin", "La Confrérie des moines volants", "Grasset", 2016, "Roman"),
-    ("CHATON Gwendal", "Introduction à Raymond Aron", "La Découverte", 2017, "Philosophie"),
+    # (auteur, titre, éditeur, année, genre, proprietaire)
+    ("MEIER Christian", "César", "Seuil", 1989, "Histoire", "Nicolas"),
+    ("LEMAY Benoit", "Erwin Rommel", "Perrin", 2009, "Histoire", "Nicolas"),
+    ("CESAR Jules", "Guerre des Gaules", "Gallimard", 1981, "Histoire", "Nicolas"),
+    ("PRICE S. R. F.", "L'Empire", "Fayard", 1984, "Histoire", "Nicolas"),
+    ("JACQ Christian", "La Bataille de Kadesh", "XO Éditions", 2019, "Histoire", "Nicolas"),
+    ("BERNARD Nicolas", "La Guerre du Pacifique 1941-1943", "Éditions de l'Icône", 2010, "Histoire", "Nicolas"),
+    ("BERNARD Nicolas", "La Guerre du Pacifique 1943-1945", "Éditions de l'Icône", 2011, "Histoire", "Nicolas"),
+    ("STRAUSS Barry", "La Mort de César", "Fayard", 2016, "Histoire", "Nicolas"),
+    ("AUBÉ Pierre", "La Première Croisade", "Fayard", 2001, "Histoire", "Nicolas"),
+    ("FRANKOPAN Peter", "La Première Croisade", "Les Belles Lettres", 2013, "Histoire", "Nicolas"),
+    ("RONDEAU Benoît", "Le Général Patton", "Perrin", 2011, "Histoire", "Nicolas"),
+    ("BRIZAY Bernard", "Le Sac du palais d'Été", "Perrin", 2011, "Histoire", "Nicolas"),
+    ("ADAM Jean-Pierre", "Les Éléments originels des géants", "CNRS Éditions", 2015, "Histoire", "Nicolas"),
+    (None, "Les Grands Généraux de l'histoire de Rome", "Perrin", 2014, "Histoire", "Nicolas"),
+    ("CHURCHILL Winston", "Mémoires de guerre 1919-1941", "Tallandier", 2009, "Histoire", "Nicolas"),
+    ("BORDONOVE Georges", "Moi Jules César", "Pygmalion", 1998, "Histoire", "Nicolas"),
+    ("PAOLINI Christopher", "Murtagh", "Bayard Jeunesse", 2024, "Fantasy", "Nicolas"),
+    ("JACQ Christian", "Ramsès II", "Robert Laffont", 1995, "Histoire", "Nicolas"),
+    ("HEATHER Peter", "Rome et les barbares", "Alma Éditeur", 2017, "Histoire", "Nicolas"),
+    ("AUBÉ Pierre", "Saladin", "Fayard", 2008, "Histoire", "Nicolas"),
+    ("STRAUSS Barry", "Spartacus", "Tallandier", 2010, "Histoire", "Nicolas"),
+    ("BEARD Mary", "SPQR", "Perrin", 2016, "Histoire", "Nicolas"),
+    ("KERSAUDY François", "Winston Churchill", "Tallandier", 2009, "Histoire", "Nicolas"),
 ]
 
 with app.app_context():
     ajoutes = 0
     modifies = 0
-    for auteur, titre, editeur, annee, categorie in LIVRES:
-        livre = Livre.query.filter_by(titre=titre).first()
+
+    for auteur, titre, editeur, annee, categorie, proprietaire in LIVRES:
+        query = Livre.query.filter_by(titre=titre)
+        if auteur is not None:
+            query = query.filter_by(auteur=auteur)
+        livre = query.first()
+
         if livre is None:
-            # nouveau livre : on l'ajoute
-            db.session.add(Livre(
-                titre=titre,
-                auteur=auteur,
-                editeur=editeur,
-                annee=annee,
-                categorie=categorie,
-            ))
+            db.session.add(
+                Livre(
+                    titre=titre,
+                    auteur=auteur,
+                    editeur=editeur,
+                    annee=annee,
+                    categorie=categorie,
+                    proprietaire=proprietaire,
+                )
+            )
             ajoutes += 1
         else:
-            # livre existant : on complète uniquement les champs vides
             champ_modifie = False
             if not livre.auteur and auteur:
                 livre.auteur = auteur
@@ -215,7 +70,11 @@ with app.app_context():
             if not livre.categorie and categorie:
                 livre.categorie = categorie
                 champ_modifie = True
+            if not livre.proprietaire and proprietaire:
+                livre.proprietaire = proprietaire
+                champ_modifie = True
             if champ_modifie:
                 modifies += 1
+
     db.session.commit()
     print(f"{ajoutes} livre(s) ajouté(s), {modifies} livre(s) mis à jour")

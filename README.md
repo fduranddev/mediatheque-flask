@@ -64,3 +64,96 @@ CDS = [
 
     ("Terre Celte", "Gwenaël Kerléo", 1996, "Coop Breizh", "Musique celtique"),
 ]
+
+SELECT auteur, titre
+FROM livre
+ORDER BY auteur ASC, titre ASC;
+
+SELECT realisateur, titre
+FROM dvd
+ORDER BY realisateur ASC, titre ASC;
+
+SELECT artiste, titre
+FROM cd
+ORDER BY artiste ASC, titre ASC;
+
+SELECT titre
+FROM livre
+WHERE proprietaire IS NULL ORDER by titre;
+
+SELECT titre, COUNT(*) AS occurrences
+FROM livre
+GROUP BY titre
+HAVING COUNT(*) > 1;
+
+SELECT titre, auteur, COUNT(*) AS occurrences
+FROM livre
+GROUP BY titre, auteur
+HAVING COUNT(*) > 1;
+
+╭──────────────────────────────┬─────────────────┬─────────────╮
+│            titre             │     auteur      │ occurrences │
+╞══════════════════════════════╪═════════════════╪═════════════╡
+│ Anna Karénine                │ TOLSTOÏ Léon    │           2 │
+│ Balzac                       │ ZWEIG Stefan    │           2 │
+│ Du bonheur                   │ LENOIR Frédéric │           2 │
+│ L'élégance du hérisson       │ BARBERY Muriel  │           2 │
+│ Le Peuple d'en bas           │ LONDON Jack     │           2 │
+│ Le lambeau                   │ LANCON Philippe │           2 │
+│ Les Misérables               │ HUGO Victor     │           2 │
+│ Pensées pour moi-même        │ AURELE Marc     │           2 │
+│ Résister                     │ SAQUE Salomé    │           2 │
+│ Sauve-toi, la vie t'appelle  │ CYRULNIK Boris  │           2 │
+│ Soumission à l'autorité      │ MILGRAM Stanley │           2 │
+│ Un peu, beaucoup, à la folie │ MORIARTY Liane  │           2 │
+╰──────────────────────────────┴─────────────────┴─────────────╯
+
+## Sauvegarde
+
+1ère méthode:
+.backup sauvegardes/mediatheque_backup.db
+
+2ème méthode:
+VACUUM INTO 'sauvegardes/mediatheque_2027_12_09.db';
+
+3ème méthode:
+.output sauvegardes/mediatheque_dump.sql
+.dump
+.output
+
+.sh dir sauvegardes/
+mediatheque_2027_12_09.db  mediatheque_dump.sql
+mediatheque_backup.db
+
+## Restauration
+
+.restore sauvegardes/mediatheque_backup.db
+PRAGMA integrity_check;
+╭─────────────────╮
+│ integrity_check │
+╞═════════════════╡
+│ ok              │
+╰─────────────────╯
+SELECT COUNT(*) FROM livre;
+╭──────────╮
+│ COUNT(*) │
+╞══════════╡
+│     2108 │
+╰──────────╯
+sqlite3 from_dump.db
+SQLite version 3.55.0 2026-12-07 14:18:39
+Enter ".help" for usage hints.
+
+.read sauvegardes/mediatheque_dump.sql
+PRAGMA integrity_check;
+╭─────────────────╮
+│ integrity_check │
+╞═════════════════╡
+│ ok              │
+╰─────────────────╯
+SELECT COUNT(*) FROM livre;
+╭──────────╮
+│ COUNT(*) │
+╞══════════╡
+│     2108 │
+╰──────────╯
