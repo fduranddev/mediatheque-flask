@@ -71,6 +71,8 @@ CDS = [
 
 ```
 
+# Requêtes utiles
+
 ```sql
 SELECT auteur, titre
 FROM livre
@@ -88,10 +90,7 @@ SELECT titre
 FROM livre
 WHERE proprietaire IS NULL ORDER by titre;
 
-SELECT titre, COUNT(*) AS occurrences
-FROM livre
-GROUP BY titre
-HAVING COUNT(*) > 1;
+# Détection des doublons
 
 SELECT titre, auteur, COUNT(*) AS occurrences
 FROM livre
