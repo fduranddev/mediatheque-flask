@@ -15,7 +15,7 @@
 {% if c.type == 'textarea' %}<textarea id="{{ c.nom }}" name="{{ c.nom }}" rows="3">{{ val or '' }}</textarea>
 {% else %}{% if c.type == 'select' %}<select id="{{ c.nom }}" name="{{ c.nom }}"><option value="">-choix-</option>{% if val and val not in c.options %}<option value="{{ val }}" selected>{{ val }}</option>{% endif %}{% for o in c.options %}<option value="{{ o }}"{% if val == o %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
 {% else %}{% if c.type == 'fiche' %}<select id="{{ c.nom }}" name="{{ c.nom }}"><option value="">— aucune —</option>{% for f in fiches %}<option value="{{ f }}"{% if val == f %} selected{% endif %}>{{ f }}</option>{% endfor %}</select>
-{% else %}<input id="{{ c.nom }}" name="{{ c.nom }}" type="{{ c.type }}" value="{{ val if val is not none else '' }}"{% if c.nom == 'titre' %} required{% endif %}>
+{% else %}<input id="{{ c.nom }}" name="{{ c.nom }}" type="{{ c.type }}" value="{{ val if val is not none else '' }}"{% if c.nom == 'titre' %} required{% endif %}{% if c.nom == 'isbn' %} maxlength="14" pattern="(978|979)-[0-9]{10}" title="Format attendu : 978-2259195058" placeholder="978-2259195058"{% endif %}>
 {% endif %}{% endif %}{% endif %}
 </div>
 {% endfor %}

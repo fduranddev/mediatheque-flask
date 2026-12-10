@@ -1,4 +1,5 @@
-git init .
+git init . (La premièere fois)
+git add .
 git commit -m "premier commit"
 git branch -M main
 git remote add origin https://github.com/fduranddev/mediatheque-flask.git
@@ -175,3 +176,10 @@ SELECT COUNT(*) FROM livre;
 │     2108 │
 ╰──────────╯
 ```
+
+## ***Générateur de code barre***
+
+ALTER TABLE livre ADD COLUMN code_barre_svg VARCHAR(255);
+SQLite-3.54 mediatheque.db-> UPDATE livre
+SET code_barre_svg = 'codes_barres/9782021097825.svg'
+WHERE isbn = '978-2021097825';

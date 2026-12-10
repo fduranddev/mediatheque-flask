@@ -11,6 +11,7 @@ class Livre(db.Model):
     annee = db.Column(db.Integer)
     categorie = db.Column(db.String(100))
     etagere = db.Column(db.String(50))
+    isbn = db.Column(db.String(20))
     proprietaire = db.Column(db.String(20))
     notes = db.Column(db.Text)
     fiche = db.Column(db.String(200))

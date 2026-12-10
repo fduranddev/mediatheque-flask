@@ -1,4 +1,5 @@
 import os
+import re
 
 from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, url_for
 from sqlalchemy import or_
@@ -45,9 +46,11 @@ CATEGORIES = [
     "Religion",
     "Reportage",
     "Roman",
+    "Roman historique",
     "Récit",
     "Science-fiction",
     "Sciences",
+    "Science humaine",
     "Sociologie",
     "Thriller",
     "Théâtre",
@@ -333,22 +336,23 @@ def champ(nom, label, type="text", options=None, plein=False):
 
 TYPES = {
     "livres": {
-        "model": Livre, "nom": "Livres", "page": "Mes livres", "un": "un livre",
-        "recherche": ["titre", "auteur"],
+        "model": Livre, "nom": "Livres", "page": "Les livres", "un": "un livre",
+        "recherche": ["titre", "auteur", "isbn"],
         "champs": [
             champ("titre", "Titre", plein=True), champ("auteur", "Auteur", plein=True),
             champ("editeur", "Éditeur", "select", EDITEURS, True), champ("annee", "Année", "number"),
             champ("categorie", "Catégorie", "select", CATEGORIES), champ("etagere", "Étagère"),
+            champ("isbn", "ISBN-13"),
             champ("proprietaire", "Propriétaire", "select",
                   ["Parents", "Benoît", "Nicolas", "Prêt de Benoît", "Médiathèque Saint-Maur"], True),
             champ("fiche", "Fiche de lecture (PDF)", "fiche", plein=True),
             champ("notes", "Notes", "textarea", plein=True),
         ],
         "colonnes": [("titre", "Titre"), ("auteur", "Auteur"), ("annee", "Année"),
-                     ("etagere", "Étagère"), ("proprietaire", "Propriétaire")],
+                     ("etagere", "Étagère"), ("isbn", "ISBN-13"), ("proprietaire", "Propriétaire")],
     },
     "cds": {
-        "model": Cd, "nom": "CD", "page": "Mes CD", "un": "un CD",
+        "model": Cd, "nom": "CD", "page": "Les CD", "un": "un CD",
         "recherche": ["titre", "artiste"],
         "champs": [
             champ("titre", "Album", plein=True), champ("artiste", "Artiste", plein=True),
@@ -359,7 +363,7 @@ TYPES = {
                      ("genre", "Genre"), ("emplacement", "Emplacement")],
     },
     "dvds": {
-        "model": Dvd, "nom": "DVD", "page": "Mes DVD", "un": "un DVD",
+        "model": Dvd, "nom": "DVD", "page": "Les DVD", "un": "un DVD",
         "recherche": ["titre", "realisateur"],
         "champs": [
             champ("titre", "Titre", plein=True), champ("realisateur", "Réalisateur", plein=True),
@@ -376,15 +380,25 @@ TYPES = {
 ROUTE = "<any(livres,cds,dvds):type_>"
 
 
+ISBN_FORMAT = re.compile(r"(978|979)-\d{10}")  # ex. 978-2259195058
+
+
 def lire_formulaire(t):
+    """Retourne (valeurs, erreurs) ; erreurs est une liste de messages."""
     valeurs = {}
+    erreurs = []
     for c in t["champs"]:
         v = request.form.get(c["nom"], "").strip()
         if c["type"] == "number":
             valeurs[c["nom"]] = int(v) if v.isdigit() else None
+        elif c["nom"] == "isbn":
+            # seul le format 978-2259195058 est accepté ; vide -> NULL
+            if v and not ISBN_FORMAT.fullmatch(v):
+                erreurs.append("ISBN-13 invalide : le format attendu est 978-2259195058.")
+            valeurs["isbn"] = v or None
         else:
             valeurs[c["nom"]] = v
-    return valeurs
+    return valeurs, erreurs
 
 
 def chercher(t, q):
@@ -429,10 +443,12 @@ def liste(type_):
 @app.post(f"/{ROUTE}/ajouter")
 def ajouter(type_):
     t = TYPES[type_]
-    valeurs = lire_formulaire(t)
-    if not valeurs["titre"]:
+    valeurs, erreurs = lire_formulaire(t)
+    for e in erreurs:
+        flash(e, "erreur")
+    if not erreurs and not valeurs["titre"]:
         flash("Le titre est obligatoire.", "erreur")
-    else:
+    elif not erreurs:
         db.session.add(t["model"](**valeurs))
         db.session.commit()
         flash("Enregistré.")
@@ -444,10 +460,12 @@ def modifier(type_, id):
     t = TYPES[type_]
     element = db.get_or_404(t["model"], id)
     if request.method == "POST":
-        valeurs = lire_formulaire(t)
-        if not valeurs["titre"]:
+        valeurs, erreurs = lire_formulaire(t)
+        for e in erreurs:
+            flash(e, "erreur")
+        if not erreurs and not valeurs["titre"]:
             flash("Le titre est obligatoire.", "erreur")
-        else:
+        elif not erreurs:
             for nom, valeur in valeurs.items():
                 setattr(element, nom, valeur)
             db.session.commit()

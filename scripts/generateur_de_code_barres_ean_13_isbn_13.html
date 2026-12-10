@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Générateur de code-barres EAN-13 / ISBN-13</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Assure une netteté optimale des barres SVG lors de l'impression ou du scan */
+    .barcode-svg {
+      shape-rendering: crispEdges;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <div class="min-h-screen flex flex-col">
+    <!-- En-tête principal -->
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100 mb-2">
+            <span>Norme GS1 EAN-13</span>
+            <span aria-hidden="true">•</span>
+            <span>Code-barres livre ISBN-13</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            Générateur de code-barres EAN-13 / ISBN-13
+          </h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500">
+          Encodage standard L / G / R &amp; calcul de clé de contrôle
+        </p>
+      </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+        <!-- Colonne gauche : Saisie, sélection et fiche livre -->
+        <section aria-label="Paramètres ISBN-13" class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div>
+              <label for="isbnInput" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Saisir un ISBN-13 ou code EAN-13 (13 chiffres)
+              </label>
+              <p class="text-xs text-slate-500 mb-3">
+                Les tirets ou espaces sont acceptés. Si vous saisissez 12 chiffres, la clé de contrôle EAN-13 est calculée automatiquement.
+              </p>
+
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="isbnInput"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  value="978-2021097825"
+                  placeholder="Ex. : 978-2021097825"
+                  aria-describedby="validationMessage"
+                  class="flex-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition"
+                />
+                <button
+                  id="generateBtn"
+                  type="button"
+                  class="rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm px-4 py-2.5 shadow-sm transition cursor-pointer shrink-0"
+                >
+                  Mettre à jour
+                </button>
+              </div>
+
+              <!-- Zone de message de validation / information -->
+              <div id="validationMessage" role="status" aria-live="polite" class="mt-2.5 text-xs min-h-[1.25rem]"></div>
+            </div>
+
+            <!-- Sélection rapide d'ouvrages -->
+            <div class="pt-4 border-t border-slate-100">
+              <label for="presetSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                Sélectionner un ouvrage de référence
+              </label>
+              <select
+                id="presetSelect"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/70 hover:bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition cursor-pointer"
+              ></select>
+            </div>
+          </div>
+
+          <!-- Carte métadonnées de l'ouvrage -->
+          <div id="bookCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full mb-1.5">
+                  Fiche bibliographique
+                </span>
+                <h2 id="bookTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                  Jacques Généreux explique l'économie à tout le monde
+                </h2>
+              </div>
+            </div>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm pt-2 border-t border-slate-100">
+              <div>
+                <dt class="text-xs text-slate-500">Auteur</dt>
+                <dd id="bookAuthor" class="font-medium text-slate-800 mt-0.5">GÉNÉREUX Jacques</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-500">Éditeur &amp; année</dt>
+                <dd id="bookPublisherYear" class="font-medium text-slate-800 mt-0.5">Seuil • 2014</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-500">Genre</dt>
+                <dd id="bookGenre" class="font-medium text-slate-800 mt-0.5">Essai</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-500">Collection (notes)</dt>
+                <dd id="bookNotes" class="font-medium text-slate-800 mt-0.5">Sciences humaines</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <!-- Colonne droite : Aperçu du code-barres SVG et export -->
+        <section aria-label="Aperçu du code-barres EAN-13" class="lg:col-span-7">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 flex flex-col items-center">
+            <!-- Libellé ISBN-13 affiché au-dessus du code-barres -->
+            <div class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-6 border-b border-slate-100">
+              <div class="text-center sm:text-left">
+                <span class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Identifiant ISBN-13
+                </span>
+                <p id="topIsbnDisplay" class="font-mono text-lg sm:text-xl font-bold text-slate-900 tracking-wide mt-0.5">
+                  ISBN 978-2021097825
+                </p>
+              </div>
+              <div id="checksumBadge" class="self-center sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Clé valide</span>
+              </div>
+            </div>
+
+            <!-- Zone d'affichage du code-barres SVG (fond blanc pur pour lecture optique) -->
+            <div class="w-full bg-white border border-slate-200/90 rounded-xl px-4 py-6 sm:px-8 sm:py-8 flex items-center justify-center overflow-x-auto">
+              <div id="barcodeContainer" class="w-full max-w-md flex items-center justify-center">
+                <!-- Le SVG EAN-13 est injecté ici dynamiquement -->
+              </div>
+            </div>
+
+            <!-- Actions de téléchargement et copie -->
+            <div class="w-full mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div class="text-xs text-slate-500 text-center sm:text-left">
+                Zone calme latérale et gardes <span class="font-mono text-slate-700">101</span> / <span class="font-mono text-slate-700">01010</span> / <span class="font-mono text-slate-700">101</span> conformes GS1.
+              </div>
+              <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
+                <button
+                  id="copyDigitsBtn"
+                  type="button"
+                  class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-medium text-xs sm:text-sm px-3.5 py-2.5 transition cursor-pointer"
+                >
+                  Copier l'EAN-13
+                </button>
+                <button
+                  id="downloadSvgBtn"
+                  type="button"
+                  class="rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+                  </svg>
+                  <span>Télécharger le SVG</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Message de retour action -->
+            <div id="actionFeedback" role="status" aria-live="polite" class="mt-2 text-xs text-indigo-600 font-medium min-h-[1rem]"></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Tables d'encodage standard EAN-13 (GS1)
+     * Chaque chiffre (0 à 9) est représenté par une séquence binaire de 7 modules :
+     * '1' = barre noire, '0' = espace blanc.
+     */
+    const EAN13_TABLES = {
+      L: {
+        '0': '0001101',
+        '1': '0011001',
+        '2': '0010011',
+        '3': '0111101',
+        '4': '0100011',
+        '5': '0110001',
+        '6': '0101111',
+        '7': '0111011',
+        '8': '0110111',
+        '9': '0001011',
+      },
+      G: {
+        '0': '0100111',
+        '1': '0110011',
+        '2': '0011011',
+        '3': '0100001',
+        '4': '0011101',
+        '5': '0111001',
+        '6': '0000101',
+        '7': '0010001',
+        '8': '0001001',
+        '9': '0010111',
+      },
+      R: {
+        '0': '1110010',
+        '1': '1100110',
+        '2': '1101100',
+        '3': '1000010',
+        '4': '1011100',
+        '5': '1001110',
+        '6': '1010000',
+        '7': '1000100',
+        '8': '1001000',
+        '9': '1110100',
+      },
+    };
+
+    /**
+     * Règle de parité du 1er chiffre (d0) pour déterminer la séquence L / G
+     * des 6 chiffres de gauche (d1..d6). Les 6 chiffres de droite (d7..d12)
+     * utilisent systématiquement la table R.
+     */
+    const PARITY_TABLE = {
+      '0': ['L', 'L', 'L', 'L', 'L', 'L'],
+      '1': ['L', 'L', 'G', 'L', 'G', 'G'],
+      '2': ['L', 'L', 'G', 'G', 'L', 'G'],
+      '3': ['L', 'L', 'G', 'G', 'G', 'L'],
+      '4': ['L', 'G', 'L', 'L', 'G', 'G'],
+      '5': ['L', 'G', 'G', 'L', 'L', 'G'],
+      '6': ['L', 'G', 'G', 'G', 'L', 'L'],
+      '7': ['L', 'G', 'L', 'G', 'L', 'G'],
+      '8': ['L', 'G', 'L', 'G', 'G', 'L'],
+      '9': ['L', 'G', 'G', 'L', 'G', 'L'],
+    };
+
+    // Gardes standard EAN-13
+    const GUARD_START = '101';
+    const GUARD_CENTER = '01010';
+    const GUARD_END = '101';
+
+    /**
+     * Ouvrages prédéfinis (avec l'ouvrage demandé en première position)
+     */
+    const BOOKS = [
+      {
+        isbnFormatted: '978-2021097825',
+        ean13: '9782021097825',
+        auteur: 'GÉNÉREUX Jacques',
+        titre: "Jacques Généreux explique l'économie à tout le monde",
+        editeur: 'Seuil',
+        annee: 2014,
+        genre: 'Essai',
+        notes: 'Sciences humaines',
+      },
+      {
+        isbnFormatted: '978-2315006366',
+        ean13: '9782315006366',
+        auteur: 'PASCOT Philippe',
+        titre: "Pilleurs d'État",
+        editeur: 'Max Milo',
+        annee: 2015,
+        genre: 'Essai',
+        notes: 'Essais-documents',
+      },
+      {
+        isbnFormatted: '978-2070360024',
+        ean13: '9782070360024',
+        auteur: 'CAMUS Albert',
+        titre: "L'Étranger",
+        editeur: 'Gallimard',
+        annee: 1942,
+        genre: 'Roman',
+        notes: 'Folio',
+      },
+      {
+        isbnFormatted: '978-2253004226',
+        ean13: '9782253004226',
+        auteur: 'ORWELL George',
+        titre: '1984',
+        editeur: 'Le Livre de Poche',
+        annee: 1949,
+        genre: 'Roman',
+        notes: 'Le Livre de Poche',
+      },
+    ];
+
+    /**
+     * Calcule la clé de contrôle EAN-13 à partir des 12 premiers chiffres.
+     * Poids alternés 1 et 3 de gauche à droite :
+     * somme = d0*1 + d1*3 + d2*1 + d3*3 + ... + d11*3
+     * clé = (10 - (somme % 10)) % 10
+     * @param {string} first12Digits
+     * @returns {number}
+     */
+    function computeEAN13CheckDigit(first12Digits) {
+      let sum = 0;
+      for (let i = 0; i < 12; i++) {
+        const digit = Number(first12Digits[i]);
+        const weight = i % 2 === 0 ? 1 : 3;
+        sum += digit * weight;
+      }
+      return (10 - (sum % 10)) % 10;
+    }
+
+    /**
+     * Nettoie et valide une chaîne ISBN-13 / EAN-13.
+     * Accepte 13 chiffres (vérifie la clé) ou 12 chiffres (calcule la clé automatiquement).
+     * @param {string} rawInput
+     */
+    function parseAndValidateEAN13(rawInput) {
+      const cleaned = String(rawInput || '').replace(/[\s-]/g, '');
+
+      if (!/^\d+$/.test(cleaned)) {
+        return {
+          valid: false,
+          error: 'Veuillez saisir uniquement des chiffres (les tirets et espaces sont ignorés).',
+        };
+      }
+
+      if (cleaned.length === 12) {
+        const checkDigit = computeEAN13CheckDigit(cleaned);
+        const full13 = cleaned + String(checkDigit);
+        return {
+          valid: true,
+          ean13: full13,
+          autoCalculated: true,
+          message: `Clé de contrôle calculée automatiquement : ${checkDigit} → ${full13}.`,
+        };
+      }
+
+      if (cleaned.length !== 13) {
+        return {
+          valid: false,
+          error: `Un code EAN-13 / ISBN-13 comporte 13 chiffres (actuellement ${cleaned.length}).`,
+        };
+      }
+
+      const first12 = cleaned.slice(0, 12);
+      const providedCheck = Number(cleaned[12]);
+      const expectedCheck = computeEAN13CheckDigit(first12);
+
+      if (providedCheck !== expectedCheck) {
+        const corrected = first12 + String(expectedCheck);
+        return {
+          valid: false,
+          error: `Clé de contrôle invalide (${providedCheck} reçu, ${expectedCheck} attendu pour ${first12}…). Suggestion : ${corrected}.`,
+          suggested: corrected,
+        };
+      }
+
+      return {
+        valid: true,
+        ean13: cleaned,
+        autoCalculated: false,
+        message: 'Code EAN-13 valide et prêt pour la lecture optique.',
+      };
+    }
+
+    /**
+     * Construit la chaîne binaire complète de 95 modules pour un EAN-13 valide :
+     * 101 (3) + 6 chiffres L/G (42) + 01010 (5) + 6 chiffres R (42) + 101 (3) = 95 modules.
+     * @param {string} ean13
+     */
+    function buildEAN13BitString(ean13) {
+      const firstDigit = ean13[0];
+      const leftDigits = ean13.slice(1, 7);
+      const rightDigits = ean13.slice(7, 13);
+      const parityPattern = PARITY_TABLE[firstDigit];
+
+      let leftBits = '';
+      for (let i = 0; i < 6; i++) {
+        const encodingType = parityPattern[i];
+        const digit = leftDigits[i];
+        leftBits += EAN13_TABLES[encodingType][digit];
+      }
+
+      let rightBits = '';
+      for (let i = 0; i < 6; i++) {
+        const digit = rightDigits[i];
+        rightBits += EAN13_TABLES.R[digit];
+      }
+
+      return GUARD_START + leftBits + GUARD_CENTER + rightBits + GUARD_END;
+    }
+
+    /**
+     * Échappe les caractères spéciaux XML pour générer un SVG propre.
+     * @param {string} str
+     */
+    function escapeXml(str) {
+      return String(str).replace(/[<>&'"]/g, (ch) => {
+        switch (ch) {
+          case '<': return '&lt;';
+          case '>': return '&gt;';
+          case '&': return '&amp;';
+          case '"': return '&quot;';
+          case "'": return '&apos;';
+          default: return ch;
+        }
+      });
+    }
+
+    /**
+     * Génère le code SVG complet et scannable pour un EAN-13 (13 chiffres)
+     * avec le 1er chiffre à gauche des gardes, 6 chiffres sous la partie gauche,
+     * et 6 chiffres sous la partie droite, ainsi que les gardes allongées.
+     * @param {string} ean13
+     * @returns {string}
+     */
+    function generateEAN13SVG(ean13) {
+      const bits = buildEAN13BitString(ean13); // longueur = 95 modules
+
+      // Dimensions géométriques en unités SVG (avec zone calme à gauche et à droite)
+      const moduleWidth = 2;
+      const quietZoneModules = 10; // Zone calme recommandée GS1
+      const quietZoneWidth = quietZoneModules * moduleWidth;
+      const barcodeWidth = bits.length * moduleWidth; // 95 * 2 = 190
+      const totalWidth = barcodeWidth + quietZoneWidth * 2; // 230
+
+      const topMargin = 10;
+      const normalBarHeight = 84;
+      const guardExtension = 10; // Les gardes dépassent légèrement vers le bas
+      const textAreaHeight = 24;
+      const totalHeight = topMargin + normalBarHeight + guardExtension + textAreaHeight;
+
+      const xOffset = quietZoneWidth;
+      let barRects = '';
+
+      for (let i = 0; i < bits.length; i++) {
+        if (bits[i] === '1') {
+          const x = xOffset + i * moduleWidth;
+          // Les gardes sont : indices 0..2 (début), 45..49 (centre), 92..94 (fin)
+          const isGuard =
+            (i >= 0 && i <= 2) ||
+            (i >= 45 && i <= 49) ||
+            (i >= 92 && i <= 94);
+          const height = isGuard ? normalBarHeight + guardExtension : normalBarHeight;
+          barRects += `<rect x="${x}" y="${topMargin}" width="${moduleWidth}" height="${height}" fill="#0f172a" />`;
+        }
+      }
+
+      const textY = topMargin + normalBarHeight + guardExtension + 14;
+
+      // Position du 1er chiffre (d0) à gauche de la garde début
+      const d0X = xOffset - 8;
+
+      // Centre des 6 chiffres de gauche (modules 3..44 -> largeur 42 modules)
+      const leftGroupCenterX = xOffset + (3 + 21) * moduleWidth;
+
+      // Centre des 6 chiffres de droite (modules 50..91 -> largeur 42 modules)
+      const rightGroupCenterX = xOffset + (50 + 21) * moduleWidth;
+
+      const d0 = escapeXml(ean13[0]);
+      const leftSix = escapeXml(ean13.slice(1, 7));
+      const rightSix = escapeXml(ean13.slice(7, 13));
+
+      return [
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${totalHeight}" width="100%" height="auto" role="img" aria-label="Code-barres EAN-13 ${escapeXml(ean13)}" class="barcode-svg max-w-[380px]">`,
+        `  <rect x="0" y="0" width="${totalWidth}" height="${totalHeight}" fill="#ffffff" />`,
+        `  <g id="bars">${barRects}</g>`,
+        `  <g id="human-readable-digits" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#0f172a">`,
+        `    <text x="${d0X}" y="${textY}" text-anchor="end" letter-spacing="0">${d0}</text>`,
+        `    <text x="${leftGroupCenterX}" y="${textY}" text-anchor="middle" letter-spacing="3.2">${leftSix}</text>`,
+        `    <text x="${rightGroupCenterX}" y="${textY}" text-anchor="middle" letter-spacing="3.2">${rightSix}</text>`,
+        `  </g>`,
+        `</svg>`,
+      ].join('\n');
+    }
+
+    /**
+     * Formate un code EAN-13 de 13 chiffres en ISBN-13 lisible (ex. : 978-2021097825).
+     * @param {string} ean13
+     */
+    function formatISBN13Display(ean13) {
+      if (ean13.startsWith('978') || ean13.startsWith('979')) {
+        return `${ean13.slice(0, 3)}-${ean13.slice(3)}`;
+      }
+      return ean13;
+    }
+
+    // Références DOM
+    const isbnInput = document.getElementById('isbnInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const presetSelect = document.getElementById('presetSelect');
+    const validationMessage = document.getElementById('validationMessage');
+    const barcodeContainer = document.getElementById('barcodeContainer');
+    const topIsbnDisplay = document.getElementById('topIsbnDisplay');
+    const checksumBadge = document.getElementById('checksumBadge');
+    const downloadSvgBtn = document.getElementById('downloadSvgBtn');
+    const copyDigitsBtn = document.getElementById('copyDigitsBtn');
+    const actionFeedback = document.getElementById('actionFeedback');
+
+    // Éléments de la fiche livre
+    const bookTitleEl = document.getElementById('bookTitle');
+    const bookAuthorEl = document.getElementById('bookAuthor');
+    const bookPublisherYearEl = document.getElementById('bookPublisherYear');
+    const bookGenreEl = document.getElementById('bookGenre');
+    const bookNotesEl = document.getElementById('bookNotes');
+
+    let currentValidEAN13 = '9782021097825';
+
+    /**
+     * Met à jour la fiche bibliographique si l'EAN-13 correspond à un livre connu,
+     * sinon affiche une fiche générique cohérente avec l'ISBN saisi.
+     * @param {string} ean13
+     */
+    function updateBookMetadata(ean13) {
+      const matchedBook = BOOKS.find((b) => b.ean13 === ean13);
+      if (matchedBook) {
+        bookTitleEl.textContent = matchedBook.titre;
+        bookAuthorEl.textContent = matchedBook.auteur;
+        bookPublisherYearEl.textContent = `${matchedBook.editeur} • ${matchedBook.annee}`;
+        bookGenreEl.textContent = matchedBook.genre;
+        bookNotesEl.textContent = matchedBook.notes || '—';
+      } else {
+        bookTitleEl.textContent = `Ouvrage identifié par l'ISBN ${formatISBN13Display(ean13)}`;
+        bookAuthorEl.textContent = 'Auteur non renseigné';
+        bookPublisherYearEl.textContent = 'Éditeur non renseigné';
+        bookGenreEl.textContent = ean13.startsWith('978') || ean13.startsWith('979') ? 'Livre (ISBN)' : 'Code EAN-13';
+        bookNotesEl.textContent = '—';
+      }
+    }
+
+    /**
+     * Affiche un message temporaire en bas de la carte code-barres.
+     * @param {string} text
+     */
+    function setActionFeedback(text) {
+      actionFeedback.textContent = text;
+      if (text) {
+        clearTimeout(setActionFeedback._timer);
+        setActionFeedback._timer = setTimeout(() => {
+          actionFeedback.textContent = '';
+        }, 3000);
+      }
+    }
+
+    /**
+     * Rend le code-barres à partir de la valeur courante de l'input.
+     */
+    function renderFromInput() {
+      const result = parseAndValidateEAN13(isbnInput.value);
+
+      if (!result.valid) {
+        validationMessage.className = 'mt-2.5 text-xs text-rose-600 font-medium';
+        validationMessage.textContent = result.error;
+        checksumBadge.className = 'self-center sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        checksumBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Vérification requise</span>';
+        return;
+      }
+
+      currentValidEAN13 = result.ean13;
+      const formattedIsbn = formatISBN13Display(currentValidEAN13);
+
+      // Si la clé a été calculée automatiquement sur 12 chiffres, on met à jour l'input
+      if (result.autoCalculated) {
+        isbnInput.value = formattedIsbn;
+      }
+
+      validationMessage.className = 'mt-2.5 text-xs text-emerald-700 font-medium';
+      validationMessage.textContent = result.message;
+
+      topIsbnDisplay.textContent = `ISBN ${formattedIsbn}`;
+      checksumBadge.className = 'self-center sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+      checksumBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Clé valide</span>';
+
+      barcodeContainer.innerHTML = generateEAN13SVG(currentValidEAN13);
+      updateBookMetadata(currentValidEAN13);
+
+      // Synchronise le sélecteur si l'ISBN correspond à un ouvrage prédéfini
+      const matchingIndex = BOOKS.findIndex((b) => b.ean13 === currentValidEAN13);
+      presetSelect.value = matchingIndex >= 0 ? String(matchingIndex) : '';
+    }
+
+    /**
+     * Télécharge le SVG du code-barres courant.
+     */
+    function downloadCurrentSVG() {
+      try {
+        const svgMarkup = generateEAN13SVG(currentValidEAN13);
+        const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `ean13-${currentValidEAN13}.svg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        setActionFeedback(`Fichier ean13-${currentValidEAN13}.svg téléchargé.`);
+      } catch (err) {
+        setActionFeedback('Impossible de télécharger le fichier SVG.');
+      }
+    }
+
+    /**
+     * Copie les 13 chiffres EAN-13 dans le presse-papiers.
+     */
+    function copyCurrentEAN13() {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = currentValidEAN13;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'absolute';
+        tempInput.style.left = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        setActionFeedback(`Code ${currentValidEAN13} copié dans le presse-papiers.`);
+      } catch (err) {
+        setActionFeedback('La copie automatique a échoué.');
+      }
+    }
+
+    /**
+     * Initialise la liste déroulante des ouvrages.
+     */
+    function initPresets() {
+      const placeholderOption = document.createElement('option');
+      placeholderOption.value = '';
+      placeholderOption.textContent = '— Saisie personnalisée —';
+      presetSelect.appendChild(placeholderOption);
+
+      BOOKS.forEach((book, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${book.isbnFormatted} — ${book.titre} (${book.auteur})`;
+        presetSelect.appendChild(opt);
+      });
+    }
+
+    // Écouteurs d'événements
+    generateBtn.addEventListener('click', renderFromInput);
+
+    isbnInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        renderFromInput();
+      }
+    });
+
+    isbnInput.addEventListener('input', () => {
+      renderFromInput();
+    });
+
+    presetSelect.addEventListener('change', () => {
+      const idx = Number(presetSelect.value);
+      if (!Number.isNaN(idx) && BOOKS[idx]) {
+        isbnInput.value = BOOKS[idx].isbnFormatted;
+        renderFromInput();
+      }
+    });
+
+    downloadSvgBtn.addEventListener('click', downloadCurrentSVG);
+    copyDigitsBtn.addEventListener('click', copyCurrentEAN13);
+
+    // Initialisation au chargement
+    initPresets();
+    renderFromInput();
+  </script>
+</body>
+</html>
